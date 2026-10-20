@@ -98,37 +98,45 @@ Ein Temperatursensor misst Spannungen im Bereich von $0 - 3{,}3\,\text{V}$ für 
 \section{Aufgabe 3: Achsen und Einheiten des Beschleunigungssensors}
 \label{sec:achsen}
 
+\begin{quote}
+\small
+\textbf{Aufgabenstellung:} Ordnen Sie die drei vom Beschleunigungssensor ausgegebenen Beschleunigungswerte den auf dem Sensor markierten x-, y- und z-Achsen zu. Beschreiben Sie, wie sich diese Zuordnung experimentell testen lässt, in welcher Einheit die Daten ausgegeben werden und wie sie mithilfe des Datenblatts in $\mathrm{m/s^2}$ umgerechnet werden. Nennen Sie Sensortyp, Datenblattseite, Messbereich und Umrechnungsfaktor.
+\end{quote}
+
+% 1. Abbildung: Sensor und markierte Achsen (basierend auf Datenblatt S. 112)
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Images/sensor_achsen_eingezeichnet.png} % Passe hier den Dateinamen deines Bildes an
+    \caption{Physische Ausrichtung der X-, Y- und Z-Achsen des BMA400 gemäß Datenblatt (S. 112, Referenzpunkt via Markierungspunkt).}
+    \label{fig:sensor_achsen}
+\end{figure}
+
+Die Orientierung der Achsen orientiert sich an der Spezifikation des \textbf{Bosch BMA400} (vgl. Datenblatt, S. 112, Kap. 8.2) \cite{bma400datasheet}. Anhand des Markierungspunktes auf dem Chip lässt sich das Koordinatensystem eindeutig zuordnen:
+\begin{itemize}
+    \item \textbf{X-Achse:} Verläuft longitudinal entlang des Sensors.
+    \item \textbf{Y-Achse:} Verläuft quer dazu in der horizontalen Ebene.
+    \item \textbf{Z-Achse:} Steht senkrecht ($90^{\circ}$) zur Sensoroberfläche nach oben.
+\end{itemize}
+
+Die Zuordnung der Kanäle wurde experimentell durch gezieltes Neigen und Bewegen des Sensors in Kombination mit der Beobachtung der Werte im Seriellen Monitor verifiziert. Links im Programmcode ist ersichtlich, dass der erste ausgegebene Wert der X-, der zweite der Y- und der dritte der Z-Achse entspricht. Die Rohwerte werden zunächst in Einheiten der Erdbeschleunigung $g$ ausgegeben.
+
+% 2. Abbildung: Code-Ausschnitt und Serial Port Daten
 \begin{figure}[H]
     \centering
     \includegraphics[height=0.20\textwidth]{Images/Serial_print_x_y_z.png}
-    
-    \caption{Beschleunigungsdaten bei schneller vertikaler Handbewegung mit Standardeinstellung.}
-    \label{fig:Ino Serial print Syntax code}
+    \includegraphics[height=0.25\textwidth]{Images/Serial_Port_Datastrukture_Datatype.png}
+    \includegraphics[height=0.25\textwidth]{Images/Serial_Port_receive_data_order.png}
+    \caption{Code-Ausschnitt aus der IDE sowie abgespeicherte Messdaten und deren Datenstruktur.}
+    \label{fig:serial_daten}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[height=0.30\textwidth]{Images/Serial_Port_Datastrukture_Datatype.png}
-    \includegraphics[height=0.30\textwidth]{Images/Serial_Port_receive_data_order.png}
-    
-    \caption{Beschleunigungsdaten bei schneller vertikaler Handbewegung mit Standardeinstellung.}
-    \label{fig:Serial Port received Datastrukture und Datatype}
-\end{figure}
+Rechts sehen wir die Daten aus dem Serial Port in einer `.txt` gespeichert; die Spalten repräsentieren die Nummer des Eintrags, den X-Wert, den Y-Wert, den Z-Wert sowie den Zeitstempel des Sensors in Millisekunden. 
 
-Links können wir in der Ino-Datei erkennen, dass der erste Wert die X-Achse, der zweite Wert die Y-Achse und der dritte Wert die Z-Achse repräsentiert. 
-Rechts sehen wir die Daten aus dem Serial Port in eine .txt gespeichert; die Spalten repräsentieren die Nummer des Eintrags, den X-Wert, den Y-Wert, den Z-Wert sowie den Zeitstempel des Sensors in Millisekunden. 
-Die Zuordnung wurde experimentell durch Betrachten der eingelesenen Werte über den Serial Port in der IDE und das gezielte Bewegen und Neigen des Sensors erschlossen. Die Werte werden in Einheiten der Erdbeschleunigung $g$ (also $\mathrm{m/s^2}$) ausgegeben.
-
-Die Umrechnung der Rohwerte in die physikalische Einheit $\mathrm{m/s^2}$ erfolgt über die 12-Bit-Auflösung des Sensors vom Typ \textbf{Bosch BMA400} (gemäß Datenblatt, S. 2). Bei dem verwendeten Messbereich von $\pm 2\,\text{g}$ ergibt sich ein Gesamtbereich von $4\,\text{g}$, der sich auf $2^{12} = 4096$ Stufen ($-2048$ bis $+2047$) verteilt. Daraus resultiert der Umrechnungsfaktor von $\frac{1}{1024}\,\text{g/LSB}$:
+Die Umrechnung der Rohwerte in die physikalische Einheit $\mathrm{m/s^2}$ erfolgt über die 12-Bit-Auflösung des Sensors vom Typ \textbf{Bosch BMA400} (gemäß Datenblatt, S. 2) \cite{bma400datasheet}. Bei dem verwendeten Messbereich von $\pm 2\,\text{g}$ ergibt sich ein Gesamtbereich von $4\,\text{g}$, der sich auf $2^{12} = 4096$ Stufen ($-2048$ bis $+2047$) verteilt. Daraus resultiert der Umrechnungsfaktor von $\frac{1}{1024}\,\text{g/LSB}$:
 
 \begin{equation}
     a_{\text{m/s}^2} = \left( \frac{\text{Rohwert}}{1024} \right) \times 9.81\,\text{m/s}^2
 \end{equation}
-
-
-Ordnen Sie die drei vom Beschleunigungssensor ausgegebenen Beschleunigungswerte den auf dem Sensor markierten x-, y- und z-Achsen zu. Beschreiben Sie, wie sich diese Zuordnung experimentell testen l"asst, in welcher Einheit die Daten ausgegeben werden und wie sie mithilfe des Datenblatts in $\mathrm{m/s^2}$ umgerechnet werden. Nennen Sie Sensortyp, Datenblattseite, Messbereich und Umrechnungsfaktor.
-
-[Achsen, Test, Einheit und Umrechnung anhand des verwendeten Sensortyps dokumentieren.]
 
 \section{Aufgabe 4: Vertikale Handbewegung mit Standardeinstellung}
 \label{sec:handbewegung}
