@@ -151,16 +151,19 @@ Verwenden Sie den Arduino-Code \file{Lab1Code1}. Halten Sie den Beschleunigungss
     \label{fig:handbewegung-standard}
 \end{figure}
 
+In Abbildung~\ref{fig:handbewegung-standard} sind die Beschleunigungswerte der X-, Y- und Z-Achse über vier Sekunden dargestellt. Von etwa $0{,}15$ bis $0{,}5\,\text{s}$ ist der Verlauf der Z-Achse nahezu gerade bei rund $1\,g$, was ungefähr der Erdbeschleunigung entspricht. Danach beginnt die vertikale Handbewegung, wobei die Z-Achse deutliche Ausschläge nach oben und unten aufweist. Auch X- und Y-Achse zeigen Ausschläge, da sich die Handbewegung nicht ausschließlich entlang der Z-Achse vollzieht und der Sensor während der Bewegung nicht vollständig gerade gehalten werden kann.
+
 \subsection{Plateaus der Peaks (Aufgabe 4b)}
 Diskutieren Sie, weshalb die Peaks Plateaus aufweisen und wiederholt denselben Maximal- beziehungsweise Minimalwert erreichen. Erl"autern Sie, wie dieses Verhalten zustande kommt und mit welcher "Anderung es sich vermeiden l"asst.
 
-[Beobachtung und Erkl"arung einf"ugen.]
+Die Plateaus entstehen, wenn die Beschleunigung den eingestellten Messbereich von $\pm 2\,g$ überschreitet und der Sensor dadurch keine höheren beziehungsweise tieferen Werte mehr ausgeben kann. Vermeiden lässt sich dies, indem der Messbereich bei der Initialisierung über die Sensorkonfiguration vergrößert wird, zum Beispiel auf $\pm 8\,g$.
 
 \subsection{Abweichung von der ausgef"uhrten Bewegung (Aufgabe 4c)}
 Erl"autern Sie, weshalb die aufgezeichneten Beschleunigungsdaten die tats"achlich ausgef"uhrten Handbewegungen nicht exakt abbilden.
 
-[Diskussion einf"ugen.]
+Die Messwerte bilden die Handbewegung nicht exakt ab, da der Sensor Beschleunigung und nicht direkt den Bewegungsweg misst; dabei wirkt auch die Erdbeschleunigung auf die Messung. Außerdem werden Beschleunigungsspitzen außerhalb des eingestellten Messbereichs von $\pm 2\,g$ abgeschnitten. Eine leichte Neigung des Sensors oder eine nicht exakt vertikale Bewegung verteilt die Beschleunigung auf mehrere Achsen.
 
+\newpage
 \section{Aufgabe 5: Messung mit angepasster Sensorkonfiguration}
 \label{sec:sensorkonfiguration}
 
