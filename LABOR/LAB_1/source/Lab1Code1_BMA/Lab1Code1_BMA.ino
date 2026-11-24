@@ -10,8 +10,10 @@
 #include "SparkFun_BMA400_Arduino_Library.h"
 
 #define BMA400_ACCEL_DATA_REG 0x04
+#define SAMPLE_INTERVAL_US 10000UL
 
 BMA400 accel;
+uint32_t lastSampleTimeUs = 0;
 
 int16_t readRawAxis(uint8_t lsb, uint8_t msb) {
   int16_t value = ((uint16_t)msb << 8) | lsb;
@@ -31,11 +33,18 @@ void setup() {
     while (1);
   }
 
-  accel.setRange(BMA400_RANGE_2G);
-  accel.setODR(BMA400_ODR_12_5HZ);
+  // Aufgabe 5: Erweiterter Messbereich reduziert abgeschnittene Peakwerte.
+  accel.setRange(BMA400_RANGE_8G);
+  accel.setODR(BMA400_ODR_100HZ);
 }
 
 void loop() {
+  const uint32_t nowUs = micros();
+  if ((uint32_t)(nowUs - lastSampleTimeUs) < SAMPLE_INTERVAL_US) {
+    return;
+  }
+  lastSampleTimeUs = nowUs;
+
   Wire.beginTransmission(BMA400_I2C_ADDRESS_DEFAULT);
   Wire.write(BMA400_ACCEL_DATA_REG);
   if (Wire.endTransmission(false) != 0) {
@@ -50,20 +59,13 @@ void loop() {
     uint8_t zLsb = Wire.read();
     uint8_t zMsb = Wire.read();
 
-/*
-    Serial.print(String("X:") + readRawAxis(xLsb, xMsb));
-    Serial.print("\t");
-    Serial.print(String("Y:") + readRawAxis(yLsb, yMsb));
-    Serial.print("\t");
-    Serial.print(String("Z:") + readRawAxis(zLsb, zMsb));
-    Serial.print("\t");
-*/
+    const uint32_t sampleTimeMs = millis();
     Serial.print(readRawAxis(xLsb, xMsb));
     Serial.print("\t");
     Serial.print(readRawAxis(yLsb, yMsb));
     Serial.print("\t");
     Serial.print(readRawAxis(zLsb, zMsb));
     Serial.print("\t");
-    Serial.println(millis());
+    Serial.println(sampleTimeMs);
   }
 }

@@ -153,7 +153,7 @@ Verwenden Sie den Arduino-Code \file{Lab1Code1}. Halten Sie den Beschleunigungss
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{Images/image.png}
+    \includegraphics[width=0.85\textwidth]{Images/Plot_2g_cap.png}
     \caption{Beschleunigungsdaten bei schneller vertikaler Handbewegung mit Standardeinstellung.}
     \label{fig:handbewegung-standard}
 \end{figure}
@@ -177,13 +177,12 @@ Die Messwerte bilden die Handbewegung nicht exakt ab, da der Sensor Beschleunigu
 
 \begin{figure}[H]
 \centering
-\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering
-[Plot der Messung mit angepasster Sensorkonfiguration hier einf"ugen]}}
+\includegraphics[width=0.85\textwidth]{Images/Plot_better_settings.png}
 \caption{Beschleunigungsdaten nach Anpassung der Sensorkonfiguration.}
 \label{fig:handbewegung-angepasst}
 \end{figure}
 
-[Gemeinsamkeiten und Unterschiede der beiden Plots sowie deren Ursachen diskutieren.]
+Beide Plots zeigen eine überwiegend vertikale Auf- und Abbewegung, vor allem auf der Z-Achse. Kleine Ausschläge auf X und Y können durch eine leichte Verkippung des Sensors entstehen. Im neuen Plot ist der Verlauf durch die höhere Abtastrate ($100$ statt $12{,}5\,\text{Hz}$) genauer zu erkennen; der größere Messbereich ($\pm 8\,g$ statt $\pm 2\,g$) verhindert das Abschneiden der Spitzen. Die Messung erreicht etwa $+3{,}9\,g$ und $-2{,}2\,g$.
 
 \section{Aufgabe 6: Abtastfrequenz und Messung der sechs Sensorlagen}
 \label{sec:abtastung}
@@ -193,8 +192,7 @@ Erg"anzen Sie die Datenerfassung so, dass jeder Messwert unmittelbar auf dem Mik
 \subsection{Plot der sechs Lagen (Aufgabe 6a)}
 \begin{figure}[H]
 \centering
-\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering
-[Plot der Messungen in allen sechs Sensorlagen hier einf"ugen]}}
+\includegraphics[width=0.85\textwidth]{Images/Plot_6_Achsen.png}
 \caption{Beschleunigungsdaten in den sechs Sensorlagen.}
 \label{fig:sechs-lagen}
 \end{figure}
@@ -202,7 +200,7 @@ Erg"anzen Sie die Datenerfassung so, dass jeder Messwert unmittelbar auf dem Mik
 \subsection{Plausibilit"at der Achsenwerte (Aufgabe 6b)}
 Diskutieren Sie, ob die Messwerte sinnvoll sind, wenn eine Sensorachse nach oben beziehungsweise nach unten zeigt. Ber"ucksichtigen Sie insbesondere Achse, Vorzeichen, Orientierung und Erdbeschleunigung.
 
-[Beobachtungen und Plausibilit"atspr"ufung einf"ugen.]
+Die Messwerte sind plausibel: In jeder Lage zeigt die zur Vertikalen ausgerichtete Achse ungefähr $+1\,g$ oder $-1\,g$, während die anderen Achsen nahe null liegen. Kleine negative Restwerte auf der Y-Achse können von einem leichten Offset oder einer geringen Verkippung stammen. Die kurzen Spitzen beim Lagewechsel entstehen vermutlich durch das ruckartige Bewegen oder Aufsetzen des Sensors.
 
 \section{Aufgabe 7: Wirkung des Filters}
 \label{sec:filter}
@@ -211,18 +209,17 @@ Stellen Sie gefilterte und ungefilterte Daten des vorherigen Experiments gemeins
 
 \begin{figure}[H]
 \centering
-\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering
-[Vergleich von gefilterten und ungefilterten Daten hier einf"ugen]}}
+\includegraphics[width=0.9\textwidth]{Images/Plot_roh_vs_gefiltert.png}
 \caption{Ungefilterte und gefilterte Beschleunigungsdaten.}
 \label{fig:filtervergleich}
 \end{figure}
 
-[Kurze Beschreibung der Filterwirkung und Begr"undung einf"ugen.]
+Der Butterworth-Tiefpass (4. Ordnung, 1 Hz) glättet schnelle Schwankungen stark und macht den Unterschied zum Rohsignal deutlich. Die Vorwärts-Rückwärts-Filterung wurde gewählt, damit das gefilterte Signal zeitlich nicht verschoben wird.
 
-\section{Aufgabe 8: Bestimmung der Schrittfrequenz}
-\label{sec:schrittfrequenz}
+\section{Aufgabe 8: Absatzfrequenz}
+\label{sec:absatzfrequenz}
 
-Bestimmen Sie aus den gesammelten Daten die Absatz- beziehungsweise Schrittfrequenz als Mittelwert und Abweichung. Stellen Sie das Ergebnis geeignet dar und erl"autern Sie kurz, wie einzelne Schritte erkannt und Frequenz sowie Abweichung berechnet werden.
+Nutzen Sie die in Schritt 6 gesammelten Daten, um die Absatzfrequenz (Mittelwert und Abweichung) zu bestimmen. Stellen Sie das Ergebnis geeignet dar.
 
 [Methode, Mittelwert, Abweichung und Ergebnis einf"ugen.]
 
