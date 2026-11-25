@@ -60,19 +60,19 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1\textwidth]{Images/Blockschaltbild_Messaufbau.png}
-\caption{Messsystem mit Komponenten, Signalpfaden und beschrifteten Bussen (eigene Darstellung).}
+\includegraphics[width=1\textwidth]{Images/Blockschaltbild_Messaufbau.jpg}
+\caption{PC- und mobiler Messaufbau mit UART- und I$^2$C-Verbindungen.}
 \label{fig:blochscltbild_messsystem}
 \end{figure}
 
-Das Messsystem gliedert sich in folgende Komponenten und Übertragungswege:
+Das Bild zeigt den stationären PC-Aufbau oben und den mobilen, batteriebetriebenen Aufbau unten.
 \begin{itemize}
-    \item \textbf{PC (Auswerteeinheit):} Dient dem Flashen des Mikrocontrollers und dem Einlesen bzw. Speichern der Messdaten.
-    \item \textbf{UART / Serial COM Port (Signalpfad PC $\leftrightarrow$ Mikrocontroller):} Bidirektionale serielle Verbindung via USB / Micro-USB mit einer Baudrate von $57600\,\text{Bd}$.
-    \item \textbf{Mikrocontroller ($\mu\text{C}$ / Arduino Uno):} Liest die Sensordaten ein, verarbeitet sie und leitet sie an den PC weiter.
-    \item \textbf{I2C-Bus \& Steckverbindung (Signalpfad $\mu\text{C}$ $\leftrightarrow$ Sensor):} Vierpolige Steckverbindung bestehend aus den Leitungen $\text{Vin}/\text{Vcc}$, $\text{Gnd}$, $\text{SDA}$ und $\text{SCL}$. Die Abtastrate (Takt) des Sensors beträgt $800\,\text{Hz}$.
-    \item \textbf{Beschleunigungssensor (ACC BMA 400):} Erfasst die physikalischen Beschleunigungswerte und stellt diese über die I2C-Schnittstelle bereit.
-    \item \textbf{LOG (nicht aktiv):} Eine im Versuchsaufbau vorgesehene, aber aktuell nicht aktivierte (\textit{not enabled}) Protokollierungsstufe am Ausgang des Sensors.
+    \item \textbf{PC und UART:} Der PC programmiert den Arduino und empfängt serielle Messdaten über USB mit $57600\,\text{Bd}$.
+    \item \textbf{Arduino Uno:} Liest den BMA400 aus und überträgt die Messwerte je nach Aufbau an den PC oder den OpenLog.
+    \item \textbf{Gemeinsamer I$^2$C-Bus:} Arduino, BMA400 und OpenLog kommunizieren über SDA und SCL bei $100\,\text{kHz}$; Versorgung und GND werden über die vierpolige Qwiic-Verbindung geführt. Die Steckverbindungen sind physisch in Reihe dargestellt, bilden elektrisch aber einen gemeinsamen Bus.
+    \item \textbf{BMA400:} Dreiachsiger Beschleunigungssensor an Adresse $0x14$. Seine ODR wird im Sketch eingestellt ($100\,\text{Hz}$ in Aufgabe~6, $200\,\text{Hz}$ in Aufgabe~9).
+    \item \textbf{OpenLog und SD-Karte:} Der Datenlogger an Adresse $0x2A$ speichert die vom Arduino übertragenen Messwerte auf der SD-Karte.
+    \item \textbf{9-V-Batterie:} Versorgt den Arduino im mobilen Aufbau.
 \end{itemize}
 
 \section{Aufgabe 2: Umrechnung des Temperatursensors}
@@ -110,39 +110,35 @@ Ein Temperatursensor misst Spannungen im Bereich von $0 - 3{,}3\,\text{V}$ für 
 \textbf{Aufgabenstellung:} Ordnen Sie die drei vom Beschleunigungssensor ausgegebenen Beschleunigungswerte den auf dem Sensor markierten x-, y- und z-Achsen zu. Beschreiben Sie, wie sich diese Zuordnung experimentell testen lässt, in welcher Einheit die Daten ausgegeben werden und wie sie mithilfe des Datenblatts in $\mathrm{m/s^2}$ umgerechnet werden. Nennen Sie Sensortyp, Datenblattseite, Messbereich und Umrechnungsfaktor.
 \end{quote}
 
-% 1. Abbildung: Sensor und markierte Achsen (basierend auf Datenblatt S. 112)
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{Images/sensor_achsen_eingezeichnet.png} % Passe hier den Dateinamen deines Bildes an
-    \caption{Physische Ausrichtung der X-, Y- und Z-Achsen des BMA400 gemäß Datenblatt (S. 112, Referenzpunkt via Markierungspunkt).}
+    \includegraphics[width=0.6\textwidth]{Images/sensor_achsen_eingezeichnet.png}
+    \caption{Achsenorientierung des BMA400 nach Datenblatt, S. 112.}
     \label{fig:sensor_achsen}
 \end{figure}
 
-Die Orientierung der Achsen orientiert sich an der Spezifikation des \textbf{Bosch BMA400} (vgl. Datenblatt, S. 112, Kap. 8.2) \cite{bma400datasheet}. Anhand des Markierungspunktes auf dem Chip lässt sich das Koordinatensystem eindeutig zuordnen:
+Die Achsen sind gemäß Datenblatt am Markierungspunkt des \textbf{Bosch BMA400} ausgerichtet (S. 112, Abschnitt 8.2) \cite{bma400datasheet}:
 \begin{itemize}
-    \item \textbf{X-Achse:} Verläuft longitudinal entlang des Sensors.
-    \item \textbf{Y-Achse:} Verläuft quer dazu in der horizontalen Ebene.
-    \item \textbf{Z-Achse:} Steht senkrecht ($90^{\circ}$) zur Sensoroberfläche nach oben.
+    \item \textbf{X- und Y-Achse:} Liegen in der Sensorebene.
+    \item \textbf{Z-Achse:} Steht senkrecht auf der Sensoroberfläche.
 \end{itemize}
 
-Die Zuordnung der Kanäle wurde experimentell durch gezieltes Neigen und Bewegen des Sensors in Kombination mit der Beobachtung der Werte im Seriellen Monitor verifiziert. Links im Programmcode ist ersichtlich, dass der erste ausgegebene Wert der X-, der zweite der Y- und der dritte der Z-Achse entspricht. Die Rohwerte werden zunächst in Einheiten der Erdbeschleunigung $g$ ausgegeben.
+Die Zuordnung lässt sich prüfen, indem jede Achse nacheinander nach oben und unten zeigt: Sie sollte dann etwa $+1\,g$ beziehungsweise $-1\,g$ anzeigen, die anderen Achsen nahe null. Der Code gibt die Kanäle in der Reihenfolge X, Y, Z aus.
 
-% 2. Abbildung: Code-Ausschnitt und Serial Port Daten
 \begin{figure}[H]
     \centering
     \includegraphics[height=0.20\textwidth]{Images/Serial_print_x_y_z.png}
     \includegraphics[height=0.25\textwidth]{Images/Serial_Port_Datastrukture_Datatype.png}
-    \includegraphics[height=0.25\textwidth]{Images/Serial_Port_receive_data_order.png}
-    \caption{Code-Ausschnitt aus der IDE sowie abgespeicherte Messdaten und deren Datenstruktur.}
+    \caption{Achsreihenfolge im Code und Beispiel der seriellen Datenausgabe.}
     \label{fig:serial_daten}
 \end{figure}
 
-Rechts sehen wir die Daten aus dem Serial Port in einer `.txt` gespeichert; die Spalten repräsentieren die Nummer des Eintrags, den X-Wert, den Y-Wert, den Z-Wert sowie den Zeitstempel des Sensors in Millisekunden. 
+Jede serielle Datenzeile enthält vier Werte: die vorzeichenbehafteten Rohwerte X, Y und Z in LSB sowie den Arduino-Zeitstempel in Millisekunden. Ein links in der Notebook-Tabelle sichtbarer Index wird von Pandas ergänzt und ist kein übertragenes Datenfeld.
 
-Die Umrechnung der Rohwerte in die physikalische Einheit $\mathrm{m/s^2}$ erfolgt über die 12-Bit-Auflösung des Sensors vom Typ \textbf{Bosch BMA400} (gemäß Datenblatt, S. 2) \cite{bma400datasheet}. Bei dem verwendeten Messbereich von $\pm 2\,\text{g}$ ergibt sich ein Gesamtbereich von $4\,\text{g}$, der sich auf $2^{12} = 4096$ Stufen ($-2048$ bis $+2047$) verteilt. Daraus resultiert der Umrechnungsfaktor von $\frac{1}{1024}\,\text{g/LSB}$:
+Der BMA400 liefert 12-Bit-Rohwerte (Datenblatt, S. 2) \cite{bma400datasheet}. Im verwendeten Messbereich $\pm2\,g$ gilt $1024\,\text{LSB}/g$, also $1\,\text{LSB}=9{,}81/1024\approx0{,}00958\,\text{m/s}^2$:
 
 \begin{equation}
-    a_{\text{m/s}^2} = \left( \frac{\text{Rohwert}}{1024} \right) \times 9.81\,\text{m/s}^2
+    a_{\text{m/s}^2} = \frac{\text{Rohwert}}{1024}\times 9{,}81\,\text{m/s}^2
 \end{equation}
 
 \section{Aufgabe 4: Vertikale Handbewegung mit Standardeinstellung}
@@ -235,7 +231,33 @@ Die mittlere Abtastfrequenz beträgt $100{,}37\,\text{Hz}$ bei einer Standardabw
 
 Verwenden Sie das mobile Messsystem mit DataLogger und Batterie sowie den Code \file{Lab1Code2}, um etwa zehn Sekunden Daten aufzuzeichnen (die Bewegung ist beliebig). Berechnen Sie Mittelwert und Abweichung der Abtastfrequenz und vergleichen Sie diese mit den Ergebnissen aus Abschnitt~\ref{sec:abtastung}. Erkl"aren Sie in einem Absatz, warum sich die Abtastfrequenzen unterscheiden.
 
-[Messbedingungen, Vergleichswerte und Erkl"arung einf"ugen.]
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{Images/Plot_Mobile_ACC_LOG_BMA.png}
+\caption{Beschleunigung auf den drei Achsen bei den beiden mobilen Bewegungsversuchen.}
+\label{fig:mobil}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r r r}
+\hline
+Messung & ODR [Hz] & Mittelwert [Hz] & Standardabw. [Hz] \\
+\hline
+Aufgabe 6: sechs Sensorlagen & 100 & 100{,}37 & 6{,}20 \\
+Aufgabe 9: Bodychecks & 200 & 102{,}69 & 7{,}52 \\
+Aufgabe 9: Vertikalsprünge & 200 & 103{,}08 & 7{,}73 \\
+\hline
+\end{tabular}
+\caption{Eingestellte ODR und gemessene Abtastfrequenz; die Abweichung ist die Standardabweichung.}
+\label{tab:abtastfrequenz-mobil}
+\end{table}
+
+Die mobile Logger-Schleife erreicht trotz einer ODR von $200\,\text{Hz}$ nur etwa $103\,\text{Hz}$. Das spricht für einen Durchsatzengpass beim synchronen Lesen des Sensors und Schreiben zum OpenLog. Die $100\,\text{kHz}$ des I$^2$C-Busses sind kein ODR-Limit von $100\,\text{Hz}$, beeinflussen aber die Übertragungsdauer. Bei Aufgabe~6 passten eingestellte und gemessene $100\,\text{Hz}$ zufällig zusammen, sodass der Engpass dort nicht auffiel.
+
+\bibliographystyle{IEEEtran}	
+\bibliography{Literatur}
 
 \section{Aufgabe 10: Funktionspr"ufung des Python-Codes}
 \label{sec:zusammenfassung}
@@ -246,8 +268,5 @@ Stellen Sie sicher und dokumentieren Sie, dass der abgegebene Python-Code \file{
 Reichen Sie alle Abgabedateien gemeinsam in genau einer ZIP-Datei mit dem Namen \file{Lab1\_Gruppe\_Gruppennummer} ein. Die ZIP-Datei muss den Laborbericht als PDF (\file{Bericht\_1\_Gruppe\_Gruppennummer}), den modifizierten Arduino-Code \file{Lab1Code1}, das Python-Hauptskript \file{MainCode1.ipynb}, alle f"ur dessen Ausf"uhrung ben"otigten Datens"atze sowie gegebenenfalls selbstgeschriebene Python-Bibliotheken enthalten.
 
 Das Notebook bearbeitet die Python-Aufgaben 4(a), 5, 6(a), 7, 8, 9 und 10 und soll die geforderten Plots erzeugen. Der Bericht ist in LaTeX zu verfassen und darf einschliesslich Abbildungen und Verzeichnissen h"ochstens zehn Seiten umfassen; bei "Uberschreitung der Maximall"ange wird der Bericht nicht korrigiert und mit null Punkten bewertet.
-
-\bibliographystyle{IEEEtran}	
-\bibliography{Literatur}
 
 \end{document}

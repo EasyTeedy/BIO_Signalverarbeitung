@@ -27,6 +27,7 @@ int16_t readRawAxis(uint8_t lsb, uint8_t msb) {
 void setup() {
   Serial.begin(57600);
   Wire.begin();
+  Wire.setClock(100000);
   myLog.begin(); //Open connection to OpenLog (no pun intended)
   delay(500);
   myLog.append(filename);
