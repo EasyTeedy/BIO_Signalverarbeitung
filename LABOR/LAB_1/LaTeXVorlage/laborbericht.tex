@@ -216,12 +216,19 @@ Stellen Sie gefilterte und ungefilterte Daten des vorherigen Experiments gemeins
 
 Der Butterworth-Tiefpass (4. Ordnung, 1 Hz) glättet schnelle Schwankungen stark und macht den Unterschied zum Rohsignal deutlich. Die Vorwärts-Rückwärts-Filterung wurde gewählt, damit das gefilterte Signal zeitlich nicht verschoben wird.
 
-\section{Aufgabe 8: Absatzfrequenz}
-\label{sec:absatzfrequenz}
+\section{Aufgabe 8: Abtastfrequenz}
+\label{sec:abtastfrequenz}
 
-Nutzen Sie die in Schritt 6 gesammelten Daten, um die Absatzfrequenz (Mittelwert und Abweichung) zu bestimmen. Stellen Sie das Ergebnis geeignet dar.
+Die Abtastfrequenz wurde aus den Zeitabständen aufeinanderfolgender Zeitstempel berechnet. Für jedes Intervall gilt $f_i = 1/\Delta t_i$; anschließend wurden Mittelwert und Standardabweichung der Einzelwerte bestimmt.
 
-[Methode, Mittelwert, Abweichung und Ergebnis einf"ugen.]
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/Plot_Abtastfrequenz.png}
+\caption{Momentane Abtastfrequenz aus den Zeitstempeln der Messung aus Aufgabe 6.}
+\label{fig:abtastfrequenz}
+\end{figure}
+
+Die mittlere Abtastfrequenz beträgt $100{,}37\,\text{Hz}$ bei einer Standardabweichung von $6{,}20\,\text{Hz}$. Die Streuung wird teilweise durch die Auflösung von einer Millisekunde bei den Zeitstempeln verursacht.
 
 \section{Aufgabe 9: Vergleich mit dem mobilen Messsystem}
 \label{sec:mobil}
