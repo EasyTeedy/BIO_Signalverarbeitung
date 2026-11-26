@@ -111,7 +111,7 @@ Ein Temperatursensor misst Spannungen im Bereich von $0 - 3{,}3\,\text{V}$ für 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{Images/sensor_achsen_eingezeichnet.png}
+    \includegraphics[width=0.4\textwidth]{Images/sensor_achsen_eingezeichnet.png}
     \caption{Achsenorientierung des BMA400 nach Datenblatt, S. 112.}
     \label{fig:sensor_achsen}
 \end{figure}
@@ -163,12 +163,14 @@ Die Plateaus entstehen, wenn die Beschleunigung den eingestellten Messbereich vo
 \subsection{Abweichung von der ausgef"uhrten Bewegung (Aufgabe 4c)}
 Erl"autern Sie, weshalb die aufgezeichneten Beschleunigungsdaten die tats"achlich ausgef"uhrten Handbewegungen nicht exakt abbilden.
 
-Die Messwerte bilden die Handbewegung nicht exakt ab, da der Sensor Beschleunigung und nicht direkt den Bewegungsweg misst; dabei wirkt auch die Erdbeschleunigung auf die Messung. Außerdem werden Beschleunigungsspitzen außerhalb des eingestellten Messbereichs von $\pm 2\,g$ abgeschnitten. Eine leichte Neigung des Sensors oder eine nicht exakt vertikale Bewegung verteilt die Beschleunigung auf mehrere Achsen.
+Die Messwerte bilden die Handbewegung nicht exakt ab, da der Sensor Beschleunigung und nicht direkt den Bewegungsweg misst; dabei wirkt auch die Erdbeschleunigung auf die Messung. Außerdem werden Beschleunigungsspitzen außerhalb des eingestellten Messbereichs von $\pm 2\,g$ abgeschnitten. Eine leichte Neigung des Sensors oder eine nicht exakt vertikale Bewegung verteilt die Beschleunigung auf mehrere Achsen. Zudem liefert der Sensor bei der eingestellten ODR von $12{,}5\,\text{Hz}$ nur alle $80\,\text{ms}$ einen neuen Wert, den die schnellere Ausleseschleife mehrfach ausgibt; dadurch entstehen die Treppenstufen und schnelle Bewegungsanteile gehen verloren.
 
 \section{Aufgabe 5: Messung mit angepasster Sensorkonfiguration}
 \label{sec:sensorkonfiguration}
 
 "Andern Sie den vorherigen Arduino-Code anhand des Sensordatenblatts so, dass die Aufzeichnungen die ausgef"uhrten Bewegungen besser abbilden. Dokumentieren Sie die Seite des Datenblatts, auf der das betreffende Register beschrieben wird, den Registerparameter, alle m"oglichen Werte dieses Parameters und die Begr"undung f"ur den gew"ahlten Wert. Wiederholen Sie das Experiment aus Aufgabe~4 mit derselben Bewegung und Dauer. Plotten Sie erneut vier Sekunden und vergleichen Sie den Plot mit Abbildung~\ref{fig:handbewegung-standard}; diskutieren Sie Gemeinsamkeiten, Unterschiede und deren Ursachen.
+
+Angepasst wurde das Register \texttt{ACC\_CONFIG1} (0x1A, Datenblatt S.~64) \cite{bma400datasheet}: \texttt{acc\_range} (Bit 7:6) erlaubt $\pm2/4/8/16\,g$, \texttt{acc\_odr} (Bit 3:0) $12{,}5/25/50/100/200/400/800\,\text{Hz}$. Gewählt wurden $\pm8\,g$, da die Spitzen über $2\,g$ und nahe $4\,g$ liegen, sowie $100\,\text{Hz}$, um die etwa $1$--$2\,\text{Hz}$ schnelle Handbewegung mit ausreichend vielen Abtastpunkten abzubilden.
 
 \begin{figure}[H]
 \centering
@@ -209,7 +211,7 @@ Stellen Sie gefilterte und ungefilterte Daten des vorherigen Experiments gemeins
 \label{fig:filtervergleich}
 \end{figure}
 
-Der Butterworth-Tiefpass (4. Ordnung, 1 Hz) glättet schnelle Schwankungen stark und macht den Unterschied zum Rohsignal deutlich. Die Vorwärts-Rückwärts-Filterung wurde gewählt, damit das gefilterte Signal zeitlich nicht verschoben wird.
+Der Butterworth-Tiefpass (4. Ordnung, 1 Hz) glättet schnelle Schwankungen stark; $1\,\text{Hz}$ wurde gewählt, da die statischen Lagen nahezu Gleichanteile sind, während Zittern und Stöße beim Umlagern deutlich höherfrequent sind. Die Vorwärts-Rückwärts-Filterung wurde gewählt, damit das gefilterte Signal zeitlich nicht verschoben wird.
 
 \section{Aufgabe 8: Abtastfrequenz}
 \label{sec:abtastfrequenz}
@@ -229,6 +231,8 @@ Die mittlere Abtastfrequenz beträgt $100{,}37\,\text{Hz}$ bei einer Standardabw
 \label{sec:mobil}
 
 Verwenden Sie das mobile Messsystem mit DataLogger und Batterie sowie den Code \file{Lab1Code2}, um etwa zehn Sekunden Daten aufzuzeichnen (die Bewegung ist beliebig). Berechnen Sie Mittelwert und Abweichung der Abtastfrequenz und vergleichen Sie diese mit den Ergebnissen aus Abschnitt~\ref{sec:abtastung}. Erkl"aren Sie in einem Absatz, warum sich die Abtastfrequenzen unterscheiden.
+
+Verwendet wurde eine angepasste Version von \file{Lab1Code2} (\file{Test\_BMA400\_OpenLog}: $\pm8\,g$, $200\,\text{Hz}$, $10\,\text{s}$ Aufnahme).
 
 \begin{figure}[H]
 \centering
