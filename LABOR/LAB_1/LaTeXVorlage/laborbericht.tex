@@ -170,11 +170,11 @@ Die Messwerte bilden die Handbewegung nicht exakt ab, da der Sensor Beschleunigu
 
 "Andern Sie den vorherigen Arduino-Code anhand des Sensordatenblatts so, dass die Aufzeichnungen die ausgef"uhrten Bewegungen besser abbilden. Dokumentieren Sie die Seite des Datenblatts, auf der das betreffende Register beschrieben wird, den Registerparameter, alle m"oglichen Werte dieses Parameters und die Begr"undung f"ur den gew"ahlten Wert. Wiederholen Sie das Experiment aus Aufgabe~4 mit derselben Bewegung und Dauer. Plotten Sie erneut vier Sekunden und vergleichen Sie den Plot mit Abbildung~\ref{fig:handbewegung-standard}; diskutieren Sie Gemeinsamkeiten, Unterschiede und deren Ursachen.
 
-Angepasst wurde das Register \texttt{ACC\_CONFIG1} (0x1A, Datenblatt S.~64) \cite{bma400datasheet}: \texttt{acc\_range} (Bit 7:6) erlaubt $\pm2/4/8/16\,g$, \texttt{acc\_odr} (Bit 3:0) $12{,}5/25/50/100/200/400/800\,\text{Hz}$. Gewählt wurden $\pm8\,g$, da die Spitzen über $2\,g$ und nahe $4\,g$ liegen, sowie $100\,\text{Hz}$, um die etwa $1$--$2\,\text{Hz}$ schnelle Handbewegung mit ausreichend vielen Abtastpunkten abzubilden.
+Messbereich und Ausgaberate werden im Register \texttt{ACC\_CONFIG1} (Adresse 0x1A) eingestellt, das auf Seite~64 des Datenblatts beschrieben ist \cite{bma400datasheet}. Der Parameter \texttt{acc\_range} (Bit 7:6) kann die Werte $\pm2$, $\pm4$, $\pm8$ und $\pm16\,g$ annehmen, der Parameter \texttt{acc\_odr} (Bit 3:0) die Werte $12{,}5$, $25$, $50$, $100$, $200$, $400$ und $800\,\text{Hz}$. Gewählt wurde ein Messbereich von $\pm8\,g$, da die Spitzen in Aufgabe~4 über $2\,g$ lagen und $\pm4\,g$ kaum Reserve lassen würde. Die Ausgaberate wurde von $12{,}5$ auf $100\,\text{Hz}$ erhöht, damit die schnelle Handbewegung ohne Treppenstufen erfasst wird. Im Code entspricht dies \texttt{setRange(BMA400\_RANGE\_8G)} und \texttt{setODR(BMA400\_ODR\_100HZ)}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{Images/Plot_better_settings.png}
+\includegraphics[width=0.7\textwidth]{Images/Plot_better_settings.png}
 \caption{Beschleunigungsdaten nach Anpassung der Sensorkonfiguration.}
 \label{fig:handbewegung-angepasst}
 \end{figure}
@@ -189,7 +189,7 @@ Erg"anzen Sie die Datenerfassung so, dass jeder Messwert unmittelbar auf dem Mik
 \subsection{Plot der sechs Lagen (Aufgabe 6a)}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{Images/Plot_6_Achsen.png}
+\includegraphics[width=0.6\textwidth]{Images/Plot_6_Achsen.png}
 \caption{Beschleunigungsdaten in den sechs Sensorlagen.}
 \label{fig:sechs-lagen}
 \end{figure}
@@ -206,7 +206,7 @@ Stellen Sie gefilterte und ungefilterte Daten des vorherigen Experiments gemeins
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{Images/Plot_roh_vs_gefiltert.png}
+\includegraphics[width=0.8\textwidth]{Images/Plot_roh_vs_gefiltert.png}
 \caption{Ungefilterte und gefilterte Beschleunigungsdaten.}
 \label{fig:filtervergleich}
 \end{figure}
@@ -216,11 +216,13 @@ Der Butterworth-Tiefpass (4. Ordnung, 1 Hz) glättet schnelle Schwankungen stark
 \section{Aufgabe 8: Abtastfrequenz}
 \label{sec:abtastfrequenz}
 
+Berechnen Sie aus den Zeitstempeln der Messung aus Aufgabe~6 die Abtastfrequenz und stellen Sie diese grafisch dar. Geben Sie Mittelwert und Standardabweichung der Abtastfrequenz an und erl"autern Sie die Berechnung.
+
 Die Abtastfrequenz wurde aus den Zeitabständen aufeinanderfolgender Zeitstempel berechnet. Für jedes Intervall gilt $f_i = 1/\Delta t_i$; anschließend wurden Mittelwert und Standardabweichung der Einzelwerte bestimmt.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{Images/Plot_Abtastfrequenz.png}
+\includegraphics[width=0.8\textwidth]{Images/Plot_Abtastfrequenz.png}
 \caption{Momentane Abtastfrequenz aus den Zeitstempeln der Messung aus Aufgabe 6.}
 \label{fig:abtastfrequenz}
 \end{figure}
