@@ -86,6 +86,14 @@ LABOR/LAB_1/LaTeXVorlage/*.fdb_latexmk
 LABOR/LAB_1/LaTeXVorlage/*.fls
 LABOR/LAB_1/LaTeXVorlage/*.synctex.gz
 LABOR/LAB_1/LaTeXVorlage/*.toc
+LABOR/LAB_2/LaTeXVorlage/*.aux
+LABOR/LAB_2/LaTeXVorlage/*.bbl
+LABOR/LAB_2/LaTeXVorlage/*.blg
+LABOR/LAB_2/LaTeXVorlage/*.fdb_latexmk
+LABOR/LAB_2/LaTeXVorlage/*.fls
+LABOR/LAB_2/LaTeXVorlage/*.synctex.gz
+LABOR/LAB_2/LaTeXVorlage/*.toc
+LABOR/LAB_2/LaTeXVorlage/*.log
 
 # IPython
 profile_default/

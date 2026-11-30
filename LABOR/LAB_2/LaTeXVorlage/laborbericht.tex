@@ -1,0 +1,280 @@
+% !TEX encoding = IsoLatin2  % notwendige Zeile f"ur Mac-Benutzer (muss als Kommentar stehen); Windos-Benutzer k"onnen die Zeile l"oschen.
+
+% LaTeX-Vorlage Version 3.0,  Juni 2010
+% erstellt von Dr. Andreas Drauschke und Dr. Susanne Teschl
+% Modifiziert von Dr. Andreas Mehrle (andreas.mehrle@mci.edu)
+
+% ACHTUNG: max. 10 Seiten! Aufgabenstellungen stehen deshalb nur als Kommentar im Quelltext.
+
+\documentclass[a4paper,oneside,10pt]{article}
+
+\usepackage{ifthen}
+\newboolean{english}
+%\setboolean{english}{true}		% auskommentieren fuer deutsche Version
+
+\input{definitions.tex}
+
+\def\labtitle{Biosignalverarbeitung (ILV)}
+\def\labcode{BA-MGST-25-VZ}
+\def\labnum{2}
+
+\def\study{MGST25}
+\def\term{2.}
+\def\lecturer{Gerda Strutzenberger, PhD}
+\def\group{A5}
+\def\student{Cedric Rissi (rc8196)\\Milan B\"urkle (bm8523)\\Marven Lennart Otto (om4326)}
+
+\def\litname{literatur}
+
+% Platzhalter fuer noch fehlende Abbildungen: \platzhalter{Beschreibung}
+% Spaeter ersetzen durch \includegraphics[width=...]{Images/<datei>.png}
+\newcommand{\platzhalter}[1]{\fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering\textit{TODO: #1}}}}
+
+\begin{document}
+
+\pagestyle{plain}
+
+\input{deckblatt.tex}
+
+\tableofcontents
+
+\newpage
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 1: Darstellung des Messsystems}
+\label{sec:messsystem}
+% Diagramme des Messsystems: jede Komponente, jeden Bus (Bustyp + Geschwindigkeit)
+% und jeden Signalpfad beschriften und kurz beschreiben (1-2 Saetze pro Komponente). (2 P.)
+
+\begin{figure}[H]
+\centering
+\platzhalter{Blockschaltbild EKG-Messaufbau}
+%\includegraphics[width=1\textwidth]{Images/Blockschaltbild_EKG.jpg}
+\caption{Messaufbau zur EKG-Aufnahme.}
+\label{fig:messsystem}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Elektroden:} TODO
+    \item \textbf{EKG-Verstärker (AD8232):} TODO
+    \item \textbf{Arduino Uno:} TODO (ADC, Abtastrate)
+    \item \textbf{USB/UART zum Laptop:} TODO (Baudrate)
+    \item \textbf{Laptop / Python:} TODO
+\end{itemize}
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 2: Einfluss der Netzversorgung}
+\label{sec:netz}
+% Was zeigt der serielle Plotter ohne Netzanschluss? Was passiert, wenn man mit beiden
+% Haenden das Gehaeuse des Laptops am Stromnetz greift? (kurze Erklaerung, 1 P.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Images/A2_Netzeinfluss.png}
+\caption{Rohsignal und Leistungsdichte ohne und mit angeschlossenem Netzteil; rot: 50\,Hz.}
+\label{fig:netz}
+\end{figure}
+
+TODO (Messwert: 50-Hz-Spitze ohne Netzteil ca.\ 3-fach, mit Netzteil ca.\ 40-fach über dem umgebenden Rauschen.)
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 3: EKG in Ruhe und Wellenmorphologie}
+\label{sec:wellen}
+% Experiment in Ruhe fuer alle Teilnehmer, ca. 5 s gefilterte Daten plotten.
+% Fuer eine Person P-Welle, QRS-Komplex, T-Welle markieren. Physiologischen Ursprung
+% beschreiben. (1 Darstellung, 1 Paragraph, 3 P.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Images/A3_PQRST.png}
+\caption{Gefiltertes Ruhe-EKG (5\,s) aller Teilnehmer mit markierter P-Welle, QRS-Komplex und T-Welle.}
+\label{fig:ekg_wellen}
+\end{figure}
+
+TODO: P-Welle (Vorhofdepolarisation), QRS (Kammerdepolarisation), T-Welle (Kammerrepolarisation).
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 4: Code zur Datenaufnahme}
+\label{sec:code}
+% Arduino- und Python-Code beschreiben, der fuer die Aufnahme der Rohdaten verantwortlich ist.
+% (kurze Erklaerung, 1 P.)
+
+TODO: \file{Lab2Code1.ino} und Python-Einlesen (\file{serialRead.ipynb}).
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 5: R-Zacken-Detektion}
+\label{sec:rpeaks}
+% Ca. 5 s gefiltertes Ruhe-EKG plotten, R-Zacken mit Ergebnis der Peaksuche labeln. (1 Darstellung, 1 P.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Images/A5_R_Zacken.png}
+\caption{Gefiltertes Ruhe-EKG mit detektierten R-Zacken.}
+\label{fig:rpeaks}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 6: Herzfrequenz und HRV}
+\label{sec:hrv}
+% Mittlere HF und HRV (Standardabweichung) in MainCode2 berechnen. (1 Tabelle, wenige Saetze, 2 P.)
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l c c c}
+\hline
+Person & Geschlecht & mittlere HF [bpm] & HRV (SDNN) [ms] \\
+\hline
+Cedric Rissi (TODO Person prüfen) & m & 82{,}8 & 80{,}9 \\
+\hline
+\end{tabular}
+\caption{Mittlere Herzfrequenz und Herzfrequenzvariabilität in Ruhe.}
+\label{tab:hrv}
+\end{table}
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 7: Vergleich mit der Klasse}
+\label{sec:klasse}
+
+\subsection{Histogramme nach Geschlecht (7a)}
+% Zwei Histogramme (mittlere HF, HRV), Gruppenname im Plot, farblich nach Geschlecht.
+% Beobachtung? Falls kein Unterschied: moegliche Ursache? (2 Darstellungen, 3-5 Saetze, 3 P.)
+
+\begin{figure}[H]
+\centering
+\platzhalter{Histogramm mittlere HF (nach Geschlecht)}\\[1ex]
+\platzhalter{Histogramm HRV (nach Geschlecht)}
+\caption{Verteilung der mittleren Herzfrequenz und HRV der Klasse nach Geschlecht (Gruppe A5).}
+\label{fig:histogramme}
+\end{figure}
+
+TODO
+
+\subsection{Einordnung der eigenen Daten (7b)}
+% Persoenliche Daten in Bezug auf Gesamtverteilung interpretieren. (1 P.)
+
+TODO
+
+\subsection{Vergleich mit der Literatur (7c)}
+% Verteilung mit Literatur vergleichen. Wirklich "ruhende Herzfrequenzen"? Warum (nicht)? (2 P.)
+
+TODO
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 8: Herzfrequenz bei Belastung}
+\label{sec:belastung}
+% Experiment in Bewegung: gefilterte HF ueber die gesamte Zeit darstellen. (1 Darstellung, 1 P.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Images/A8_HF_gesamt.png}
+\caption{Gefilterte Herzfrequenz während des gesamten Ergometer-Experiments.}
+\label{fig:hf_gesamt}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 9: Beginn der Belastung}
+\label{sec:start}
+
+\subsection{Herzfrequenz in den ersten 3 Minuten (9a)}
+% Gefilterte HF der ersten 3 min, Beginn des Tretens markieren. (1 Darstellung, 1 P.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/A9_HF_Start.png}
+\caption{Gefilterte Herzfrequenz in den ersten drei Minuten; die Linie markiert den Beginn der Belastung.}
+\label{fig:hf_start}
+\end{figure}
+
+\subsection{Dynamik des Anstiegs (9b)}
+% Dynamik des HF-Anstiegs; wann sind Uebungsstart und HF-Anstieg nicht gleichzeitig? (1 P.)
+
+TODO
+
+\subsection{Cardiac Output (9c)}
+% Cardiac Output erklaeren (2-4 Saetze). Warum aendert plotzliche Muskelaktivierung
+% den Cardiac Output nicht direkt? (1 P.)
+
+TODO: $\text{CO} = \text{HF} \times \text{SV}$
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 10: Erholungsphase}
+\label{sec:erholung}
+
+\subsection{Herzfrequenz nach Belastungsende (10a)}
+% Gefilterte HF (4 min) plotten, Ende der Aktivitaet markieren. (1 Darstellung, 1 P.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/A10_HF_Erholung.png}
+\caption{Gefilterte Herzfrequenz nach Belastungsende; die Linie markiert das Ende der Aktivität.}
+\label{fig:hf_erholung}
+\end{figure}
+
+\subsection{Rückkehr zum Ruhepuls (10b)}
+% Kehrt die HF zum Ruhepuls zurueck? Wie lange, und warum dauert es so lange? (1 P.)
+
+TODO
+
+\subsection{Erholung bei Athleten (10c)}
+% Ist die Erholungszeit bei Athleten kuerzer als bei Untrainierten? Warum? (1 P.)
+
+TODO
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 11: Metabolischer Energieverbrauch}
+\label{sec:energie}
+% Metabolischen Energieverbrauch ueber die Zeit mit gewaehlter Gleichung aus
+% Hiiloskorpi et al. berechnen. Ergibt die relative Aenderung Sinn? (1 Darstellung, wenige Saetze, 2 P.)
+
+Verwendete Gleichung nach Hiiloskorpi et al.~\cite{hiiloskorpi2003}:
+\begin{equation}
+    \text{EE} = \text{TODO}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\platzhalter{Energieverbrauch über die Zeit}
+\caption{Metabolischer Energieverbrauch über die Zeit.}
+\label{fig:energie}
+\end{figure}
+
+TODO
+
+%% ---------------------------------------------------------------------------
+\section{Aufgabe 12: Gesamter Energieverbrauch}
+\label{sec:energie_gesamt}
+% Gesamtenergie in J, kcal, Rittersport-Tafeln, Bier und Anteil am Tagesbedarf.
+% Referenzwerte (Wert + Quelle) angeben; Berechnung in Python. (2 P.)
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r}
+\hline
+Einheit & Wert \\
+\hline
+Joule [kJ] & TODO \\
+Kilokalorien [kcal] & TODO \\
+Ritter-Sport-Tafeln (100\,g, TODO\,kcal) & TODO \\
+Bier (0{,}5\,l, TODO\,kcal) & TODO \\
+Anteil Tagesbedarf (TODO\,kcal) [\%] & TODO \\
+\hline
+\end{tabular}
+\caption{Gesamter Energieverbrauch des Experiments.}
+\label{tab:energie}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{Literatur}
+
+\end{document}
