@@ -13,11 +13,13 @@
 
 \vspace*{0.5cm}
 
-\textbf{\labtitle{} -- \labcode}
+\textbf{\labtitle{ }(\labcode)}
+
+\labname
 
 \ifthenelse{\boolean{english}}{Lab}{Labor} \labnum
 
-\vspace*{7cm}
+\vspace*{8cm}
 
 \def\studyname{\ifthenelse{\boolean{english}}{Cohort}{Jahrgang}}
 \textcolor{gray}{\studyname: \study}
@@ -25,13 +27,13 @@
 \def\termname{\ifthenelse{\boolean{english}}{semester}{Semester}}
 \textcolor{gray}{\term{ }\termname}
 
-\def\lecturername{\ifthenelse{\boolean{english}}{Responsible lecturer}{Lehrveranstaltungsleiter}}
+\def\lecturername{\ifthenelse{\boolean{english}}{Responsible lecturer}{Lehrveranstaltungsleitung}}
 \textcolor{gray}{\lecturername: \lecturer}
 
 \def\groupname{\ifthenelse{\boolean{english}}{Group}{Gruppe}}
 \textcolor{gray}{\groupname: \group}
 
-\def\authorname{\ifthenelse{\boolean{english}}{Author}{Verfasser}}
+\def\authorname{\ifthenelse{\boolean{english}}{Authors}{Verfasst von}}
 \textcolor{gray}{\authorname:}\\
 \textcolor{gray}{\student}
 
