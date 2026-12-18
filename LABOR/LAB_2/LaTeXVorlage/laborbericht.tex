@@ -43,7 +43,7 @@
 \usepackage{booktabs}           % Tabellen ohne vertikale Linien (M057)
 \usepackage{array}
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, calc}
+\usetikzlibrary{positioning, arrows.meta, calc, fit}
 \usepackage{listings}
 \usepackage{url}
 \usepackage[style=german]{csquotes}
@@ -120,7 +120,7 @@
 
 Ziel des Labors ist die Aufnahme eines einkanaligen Elektrokardiogramms (EKG) mit einem Arduino-basierten Messsystem und dessen Auswertung in Python. Aus dem gefilterten EKG werden die R-Zacken detektiert, daraus die Herzfrequenz $\fH$ und die Herzfrequenzvariabilität (HRV) bestimmt und der Verlauf von $\fH$ in Ruhe, unter Belastung auf dem Fahrradergometer und in der Erholung interpretiert. Abschließend wird aus $\fH$ der metabolische Energieverbrauch nach Hiilloskorpi et al.~\cite{hiilloskorpi2003} abgeschätzt.
 
-Die Auswertung erfolgt vollständig im Notebook \file{MainCode2.ipynb}, das alle Abbildungen dieses Berichts erzeugt. Abschnitt~\ref{sec:versuch} beschreibt Messsystem und Versuchsablauf, Abschnitt~\ref{sec:methoden} die Datenaufnahme und Signalverarbeitung und Abschnitt~\ref{sec:ergebnisse} beantwortet die Aufgabenstellungen.
+Die Auswertung erfolgt vollständig im Notebook \file{MainCode2.ipynb}, das alle Abbildungen dieses Berichts erzeugt. Abschnitt~\ref{sec:versuch} beschreibt Messsystem und Versuchsablauf, Abschnitt~\ref{sec:methoden} die Signalverarbeitung und Abschnitt~\ref{sec:ergebnisse} beantwortet die Aufgabenstellungen.
 
 %% ===========================================================================
 \section{Versuchsbeschreibung}
@@ -138,25 +138,29 @@ Die Auswertung erfolgt vollständig im Notebook \file{MainCode2.ipynb}, das alle
 \begin{tikzpicture}[
     font=\footnotesize, >={Stealth[length=2mm]},
     blk/.style={draw, thick, rounded corners=2pt, align=center, minimum height=1.45cm,
-                text width=1.75cm, fill=MSBlue!7},
+                text width=1.7cm, fill=MSBlue!7},
     sig/.style={->, thick},
     pwr/.style={->, densely dotted, thick},
     lbl/.style={font=\scriptsize, align=center}]
-  \node[blk] (el)  {Elektroden\\Manubrium,\\V6, C7};
-  \node[blk, right=1.85cm of el]  (amp) {EMG/EKG-\\Sensor};
-  \node[blk, right=1.85cm of amp] (uno) {RedBoard\\ATmega328P\\ADC \SI{10}{\bit}};
-  \node[blk, right=1.85cm of uno] (pc)  {Laptop\\Python\\(pyserial)};
+  \node[blk, text width=1.55cm] (el)  {Elektroden\\Manubrium,\\V6, C7};
+  \node[blk, text width=1.6cm, right=1.3cm of el]  (amp) {EMG/EKG-\\Sensor};
+  \node[blk, right=1.35cm of amp] (uno) {ATmega328P\\ADC \SI{10}{\bit}};
+  \node[blk, right=0.85cm of uno] (usb) {USB-Seriell-\\Wandler};
+  \node[blk, text width=1.45cm, right=1.4cm of usb] (pc)  {Laptop\\Python\\(pyserial)};
+  \node[draw, dashed, rounded corners=3pt, inner sep=4pt, fit=(uno)(usb),
+        label={[font=\scriptsize, inner sep=1pt]above:RedBoard}] (rb) {};
   \node[blk, below=1.1cm of pc, minimum height=0.9cm] (csv) {CSV-Datei\\\texttt{\scriptsize timestamp\_us;\\adc}};
   \node[draw, dashed, rounded corners=2pt, align=center, font=\scriptsize, above=0.7cm of pc] (netz)
        {Netzteil \SI{230}{\volt}, \SI{50}{\hertz}\\(nur Aufgabe 2)};
 
-  \draw[sig] (el) -- node[lbl, above] {analog,\\3 Leitungen} node[lbl, below] {µV bis mV} (amp);
-  \draw[sig] (amp) -- node[lbl, above] {analog\\VOUT} node[lbl, below] {\qtyrange{0}{3,3}{\volt}\\an A0} (uno);
-  \draw[sig] (uno) -- node[lbl, above] {USB (UART)\\\SI{1}{\mega\baud}} node[lbl, below] {8-Byte-\\Pakete} (pc);
+  \draw[sig] (el) -- node[lbl, above] {analog} node[lbl, below] {µV bis mV} (amp);
+  \draw[sig] (amp) -- node[lbl, above] {analog\\VOUT} node[lbl, below] {0--\qty{3,3}{\volt}\\an A0} (uno);
+  \draw[sig] (uno) -- node[lbl, above] {UART\\\SI{1}{\mega\baud}} node[lbl, below] {8-Byte-\\Pakete} (usb);
+  \draw[sig] (usb) -- node[lbl, above] {USB 2.0\\\SI{12}{Mbit/s}} (pc);
   \draw[sig] (pc) -- node[lbl, right] {Datei-\\export} (csv);
   \draw[pwr, dashed] (netz) -- (pc);
-  \draw[pwr] ($(uno.south)+(-0.4,0)$) -- ++(0,-0.65) -| node[lbl, pos=0.25, below] {\SI{3,3}{\volt}, GND} (amp.south);
-  \draw[pwr] ($(pc.south west)+(0.25,0)$) -- ++(0,-0.65) -| node[lbl, pos=0.25, below] {\SI{5}{\volt} über USB} ($(uno.south)+(0.4,0)$);
+  \draw[pwr] ($(rb.south)+(-1.2,0)$) -- ++(0,-0.5) -| node[lbl, pos=0.25, below] {\SI{3,3}{\volt}, GND} (amp.south);
+  \draw[pwr] ($(pc.south west)+(0.25,0)$) -- ++(0,-0.75) -| node[lbl, pos=0.25, below] {\SI{5}{\volt} über USB} ($(rb.south)+(1.2,0)$);
 \end{tikzpicture}
 \caption[Blockschaltbild des EKG-Messsystems]{Blockschaltbild des EKG-Messsystems. Durchgezogen: Signalpfad mit Schnittstelle und Übertragungsrate; punktiert: Spannungsversorgung; gestrichelt: Netzteil, das nur im Versuch zum Netzeinfluss (Aufgabe 2) angeschlossen war.}
 \label{fig:messsystem}
@@ -167,7 +171,7 @@ Die Auswertung erfolgt vollständig im Notebook \file{MainCode2.ipynb}, das alle
     \item Elektroden: Drei Einweg-Klebeelektroden leiten die Potenzialdifferenz der Herzerregung von der Haut ab. Sie kleben am Manubrium (weiß), am linken Ableitpunkt V6 (rot) und als Referenz am Halswirbel C7 (schwarz).
     \item EMG/EKG-Sensor: Der Sensor verstärkt die Differenzspannung zwischen Manubrium und V6 und gibt sie mit einem Gleichanteil als analoge Spannung am Ausgang VOUT aus. Versorgt wird er vom Mikrocontroller mit \qty{3,3}{\volt}.
     \item Mikrocontroller: Das SparkFun RedBoard ist Arduino-kompatibel. Der 10-bit-ADC des ATmega328P tastet den Ausgang an Pin A0 mit $U_\mathrm{ref} = \qty{5}{\volt}$ ab, versieht jeden Wert mit einem Mikrosekunden-Zeitstempel und sendet beides als Datenpaket (Abschnitt~\ref{sec:code}).
-    \item USB/UART: Die serielle Schnittstelle überträgt die Pakete mit \qty{1000000}{Bd} über das USB-Kabel, das den Arduino zugleich mit \qty{5}{\volt} versorgt.
+    \item USB-Seriell-Wandler: Ein Wandler auf dem RedBoard setzt die UART-Daten des ATmega328P (\qty{1000000}{Bd}) auf USB um. Das USB-Kabel versorgt das Board zugleich mit \qty{5}{\volt}.
     \item Laptop mit Python: Ein Python-Skript liest den Datenstrom, prüft jedes Paket und speichert Zeitstempel und ADC-Wert in einer CSV-Datei, die im Notebook \file{MainCode2.ipynb} ausgewertet wird.
 \end{itemize}
 
@@ -191,7 +195,7 @@ Anzahl & Bezeichnung & Spezifikation \\
 3 & Jumper-Kabel & GND, VCC, VOUT \\
 1 & USB-Kabel & Datenübertragung und Versorgung \SI{5}{\volt} \\
 1 & Laptop & Python 3, pyserial, NumPy, SciPy, pandas \\
-1 & Fahrradergometer & Wahoo, Leistung einstellbar \\
+1 & Fahrradergometer & Leistung einstellbar \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -212,33 +216,15 @@ Messung & Ablauf & {Dauer in \unit{\second}} \\
 \midrule
 Ruhe-EKG & \qty{10}{\minute} ruhig sitzend & 598 \\
 Netzeinfluss & je eine Aufnahme ohne und mit Netzteil am Laptop & {je 8,5} \\
-Belastung & \qty{2}{\minute} Ruhe sitzend auf dem Ergometer, \qty{3}{\minute} Treten (Beginn bei \qty{200}{\watt}, sofort auf \qty{300}{\watt} erhöht, letzte Minute \qty{400}{\watt}), \qty{1}{\minute} nach dem Stopp & 358 \\
+Belastung & \qty{2}{\minute} Ruhe sitzend auf dem Ergometer, gut \qty{3}{\minute} Treten (Beginn bei \qty{200}{\watt}, sofort auf \qty{300}{\watt} erhöht, letzte Minute \qty{400}{\watt}), danach sitzend & 358 \\
 Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 %% ===========================================================================
-\section{Datenaufnahme und Signalverarbeitung}
+\section{Signalverarbeitung}
 \label{sec:methoden}
-
-\subsection{Code zur Datenaufnahme (Aufgabe 4)}
-\label{sec:code}
-% Arduino- und Python-Code beschreiben, der fuer die Aufnahme der Rohdaten verantwortlich ist.
-% (kurze Erklaerung, 1 P.)
-
-Der Arduino-Sketch \file{Lab2Code1.ino} (Anhang, Listing~\ref{lst:arduino}) liest in der Hauptschleife ohne Pause mit \texttt{analogRead(A0)} den ADC-Wert $N$ und unmittelbar danach mit \texttt{micros()} den Zeitstempel. Beide Werte werden in ein 8-Byte-Paket geschrieben: ein Synchronisationsbyte \texttt{0xAA}, \qty{4}{\Byte} Zeitstempel, \qty{2}{\Byte} ADC-Wert (beide little-endian) und eine XOR-Prüfsumme über die sechs Nutzbytes. \texttt{Serial.write} sendet das Paket binär mit \qty{1000000}{Bd}. Das Binärformat ist kürzer als eine Textausgabe und erlaubt so eine höhere Abtastrate.
-
-Die Abtastung ist nicht zeitgesteuert, sondern läuft so schnell, wie die Schleife es zulässt (die im Sketch definierte Konstante \texttt{sampleRateHz} wird nicht verwendet). Eine ADC-Wandlung dauert \num{13} ADC-Takte; mit dem vom Arduino-Core eingestellten Vorteiler von \num{128} beträgt der ADC-Takt \qty{125}{\kilo\hertz}, also \qty{8}{\micro\second} pro Takt und \qty{104}{\micro\second} pro Wandlung~\cite{atmega328p}. Ein Paket besteht aus \qty{8}{\Byte} mit je \qty{10}{\bit} (Start-, acht Daten- und Stoppbit), seine Übertragungsdauer $t_\mathrm{P}$ folgt aus \gl{eq:paket}:
-\begin{equation}
-    t_\mathrm{P} = \frac{\qty{8}{\Byte} \cdot \qty{10}{\bit\per \Byte}}{\qty{1000000}{\bit\per\second}} = \qty{80}{\micro\second}
-    \label{eq:paket}
-\end{equation}
-Die Übertragung läuft über den Sendepuffer teilweise parallel zur nächsten Wandlung. Gemessen wurden zu \qty{99,2}{\percent} Abtastintervalle von \qty{192}{\micro\second} oder \qty{200}{\micro\second}, also Vielfache der ADC-Taktdauer; die mittlere Abtastrate folgt aus \gl{eq:abtastrate}.
-
-Das Python-Skript \file{serialRead.ipynb} (Listing~\ref{lst:python}) öffnet die serielle Schnittstelle, liest Blöcke zu \qty{256}{\Byte} in einen Puffer und sucht darin das Synchronisationsbyte. Stimmt die Prüfsumme, wird das Paket mit \texttt{struct.unpack} in Zeitstempel und ADC-Wert zerlegt; andernfalls wird nur dieses eine Byte verworfen und die Suche fortgesetzt, sodass sich der Datenstrom nach einem Fehler sofort neu synchronisiert. Die Werte werden blockweise als CSV-Datei gespeichert.
-
-\subsection{Signalverarbeitung}
 \label{sec:signalverarbeitung}
 
 \textit{Umrechnung in Spannung.} Für die Darstellung wird der ADC-Wert $N$ mit \gl{eq:adc} in die Spannung $U$ am Pin A0 umgerechnet. Ein 10-bit-ADC liefert die Werte $0$ bis $N_\mathrm{max} = 2^{10}-1 = \num{1023}$:
@@ -297,16 +283,16 @@ RR-Intervalle, die mehr als \qty{20}{\percent} vom Median der elf umgebenden Int
 % Was zeigt der serielle Plotter ohne Netzanschluss? Was passiert, wenn man mit beiden
 % Haenden das Gehaeuse des Laptops am Stromnetz greift? (kurze Erklaerung, 1 P.)
 
-\abb{fig:netz} vergleicht je \qty{8,5}{\second} Rohdaten mit dem Laptop im Akkubetrieb und am Netzteil; am Netzteil berühren beide Hände das Gehäuse. Im Zeitverlauf (oben) ist in beiden Fällen ein sauberes EKG zu erkennen; die Netzeinkopplung ist im Vergleich zur R-Zacke klein. Erst im Leistungsdichtespektrum (unten) wird sie deutlich: Ohne Netzteil liegt der Wert bei \qty{50}{\hertz} nur um den Faktor \num{2,9} über dem Median der Umgebung (\qtyrange{30}{70}{\hertz}), mit Netzteil um den Faktor \num{39,6}.
+\abb{fig:netz} vergleicht Rohdaten mit dem Laptop im Akkubetrieb und am Netzteil; am Netzteil berühren beide Hände das Gehäuse. Im Zeitverlauf (oben) ist in beiden Fällen ein sauberes EKG zu erkennen. Die \qty{50}{\hertz}-Störung hat mit Netzteil nur eine Amplitude von etwa \qty{1,4}{\milli\volt} (ohne \qty{0,4}{\milli\volt}) und liegt damit unter einer ADC-Stufe von \qty{4,9}{\milli\volt}. Erst im Leistungsdichtespektrum (unten) wird sie deutlich: Ohne Netzteil liegt der Wert bei \qty{50}{\hertz} nur um den Faktor \num{2,9} über dem Median der Umgebung (\qtyrange{30}{70}{\hertz}), mit Netzteil um den Faktor \num{39,6}.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{Images/A2_Netzeinfluss.pdf}
-\caption[Rohsignal und Spektrum ohne und mit Netzteil]{Rohsignal (oben, \qty{1}{\second}-Ausschnitt) und Leistungsdichtespektrum $S_{UU}$ nach Welch (unten) ohne Netzteil (durchgezogen) und mit Netzteil (gestrichelt).}
+\caption[Rohsignal und Spektrum ohne und mit Netzteil]{Rohsignal (oben, \qty{1}{\second}, an einer R-Zacke bei $t = 0$ ausgerichtet) und Leistungsdichtespektrum $S_{UU}$ nach Welch (unten) ohne Netzteil (durchgezogen) und mit Netzteil (gestrichelt).}
 \label{fig:netz}
 \end{figure}
 
-Im Akkubetrieb hat das Messsystem keine leitende Verbindung zum Stromnetz, der Körper koppelt nur schwach kapazitiv an die Netzleitungen der Umgebung. Am Netzteil ist der Laptop mit dem Stromnetz verbunden. Berührt die Person das Gehäuse, liegt am ganzen Körper eine \qty{50}{\hertz}-Störspannung an, an beiden Elektroden gleich (Gleichtakt). Der Verstärker unterdrückt sie nur, solange beide Elektroden gleich gut ankoppeln; unterschiedliche Elektrodenimpedanzen wandeln einen Teil davon in eine Differenzspannung um, die wie das EKG verstärkt wird~\cite{levkov2005}. Der Tiefpass aus \gl{eq:grenzfrequenz} dämpft diese Störung in der weiteren Auswertung.
+Im Akkubetrieb hat das Messsystem keine leitende Verbindung zum Stromnetz, der Körper koppelt nur schwach kapazitiv an die Netzleitungen der Umgebung. Am Netzteil ist der Laptop mit dem Stromnetz verbunden. Berührt die Person das Gehäuse, liegt am ganzen Körper eine \qty{50}{\hertz}-Störspannung an, an beiden Elektroden gleich (Gleichtakt). Der Verstärker unterdrückt sie nur, solange beide Elektroden gleich gut ankoppeln; unterschiedliche Elektrodenimpedanzen wandeln einen Teil davon in eine Differenzspannung um, die wie das EKG verstärkt wird. Der Tiefpass aus \gl{eq:grenzfrequenz} dämpft diese Störung in der weiteren Auswertung.
 
 %% ---------------------------------------------------------------------------
 \subsection{EKG in Ruhe und Wellenmorphologie (Aufgabe 3)}
@@ -325,6 +311,23 @@ Im Akkubetrieb hat das Messsystem keine leitende Verbindung zum Stromnetz, der K
 \end{figure}
 
 Jede Welle entspricht einem Abschnitt der elektrischen Erregung des Herzens~\cite{openstaxAP}. Die P-Welle entsteht bei der Depolarisation der Vorhöfe, die vom Sinusknoten ausgeht; wegen der geringen Muskelmasse der Vorhöfe ist sie klein. Der QRS-Komplex bildet die Depolarisation der Kammern ab, die über His-Bündel, Tawara-Schenkel und Purkinje-Fasern sehr schnell erfolgt; wegen der großen Muskelmasse hat er die größte Amplitude und überdeckt die gleichzeitige Repolarisation der Vorhöfe. Die T-Welle entsteht bei der Repolarisation der Kammern.
+
+%% ---------------------------------------------------------------------------
+\subsection{Code zur Datenaufnahme (Aufgabe 4)}
+\label{sec:code}
+% Arduino- und Python-Code beschreiben, der fuer die Aufnahme der Rohdaten verantwortlich ist.
+% (kurze Erklaerung, 1 P.)
+
+Der Arduino-Sketch \file{Lab2Code1.ino} (Anhang, Listing~\ref{lst:arduino}) liest in der Hauptschleife ohne Pause mit \texttt{analogRead(A0)} den ADC-Wert $N$ und unmittelbar danach mit \texttt{micros()} den Zeitstempel. Beide Werte werden in ein 8-Byte-Paket geschrieben: ein Synchronisationsbyte \texttt{0xAA}, \qty{4}{\Byte} Zeitstempel, \qty{2}{\Byte} ADC-Wert (beide little-endian) und eine XOR-Prüfsumme über die sechs Nutzbytes. \texttt{Serial.write} sendet das Paket binär mit \qty{1000000}{Bd}. Das Binärformat ist kürzer als eine Textausgabe und erlaubt so eine höhere Abtastrate.
+
+Die Abtastung ist nicht zeitgesteuert, sondern läuft so schnell, wie die Schleife es zulässt. Begrenzt wird sie durch die ADC-Wandlung und die Übertragung eines Pakets aus \qty{8}{\Byte} mit je \qty{10}{\bit} (Start-, acht Daten- und Stoppbit):
+\begin{equation}
+    t_\mathrm{P} = \frac{\qty{8}{\Byte} \cdot \qty{10}{\bit\per \Byte}}{\qty{1000000}{\bit\per\second}} = \qty{80}{\micro\second}
+    \label{eq:paket}
+\end{equation}
+mit $t_\mathrm{P}$ Übertragungsdauer eines Pakets in \unit{\micro\second}. Die Übertragung läuft über den Sendepuffer teilweise parallel zur nächsten Wandlung. Gemessen wurden zu \qty{99,2}{\percent} Abtastintervalle von \qty{192}{\micro\second} oder \qty{200}{\micro\second}, im Mittel \qty{194}{\micro\second} (\gl{eq:abtastrate}).
+
+Das Python-Skript \file{serialRead.ipynb} (Listing~\ref{lst:python}) öffnet die serielle Schnittstelle, liest Blöcke zu \qty{256}{\Byte} in einen Puffer und sucht darin das Synchronisationsbyte. Stimmt die Prüfsumme, wird das Paket mit \texttt{struct.unpack} in Zeitstempel und ADC-Wert zerlegt; andernfalls wird nur dieses eine Byte verworfen und die Suche fortgesetzt, sodass sich der Datenstrom nach einem Fehler sofort neu synchronisiert. Die Werte werden blockweise als CSV-Datei gespeichert.
 
 %% ---------------------------------------------------------------------------
 \subsection{R-Zacken-Detektion (Aufgabe 5)}
@@ -393,12 +396,12 @@ Für 20- bis 39-Jährige werden nach \qty{4}{\minute} ruhigem Sitzen Mittelwerte
 \label{sec:belastung}
 % Experiment in Bewegung: gefilterte HF ueber die gesamte Zeit darstellen. (1 Darstellung, 1 P.)
 
-\abb{fig:hf_gesamt} zeigt die Herzfrequenz über den gesamten Ergometerversuch. In der Ruhephase auf dem Ergometer (\qtyrange{0}{120}{\second}) liegt $\fH$ im Mittel bei $(116 \pm 8)\,\unit{\per\minute}$ und damit deutlich über dem Wert des Ruhe-EKG aus \tab{tab:hrv}. Mit Beginn des Tretens steigt $\fH$ innerhalb von etwa \qty{60}{\second} auf \qty{171}{\per\minute} und erreicht in der letzten Minute bei \qty{400}{\watt} das Maximum von \qty{188}{\per\minute}. Zu Beginn der Erholungsmessung im Liegen beträgt $\fH$ noch \qty{149}{\per\minute} und sinkt bis zum Ende der Erholungsmessung auf \qty{122}{\per\minute}. Von \num{1559} RR-Intervallen wurden fünf als Ausreißer verworfen (graue Einzelpunkte außerhalb der gefilterten Kurve).
+\abb{fig:hf_gesamt} zeigt die Herzfrequenz über den gesamten Ergometerversuch. In der Ruhephase auf dem Ergometer (\qtyrange{0}{120}{\second}) liegt $\fH$ im Mittel bei $(116 \pm 8)\,\unit{\per\minute}$ und damit deutlich über dem Wert des Ruhe-EKG aus \tab{tab:hrv}. Mit Beginn des Tretens steigt $\fH$ innerhalb von etwa \qty{60}{\second} auf \qty{171}{\per\minute} und erreicht in der letzten Minute bei \qty{400}{\watt} das Maximum von \qty{188}{\per\minute}. Zu Beginn der Erholungsmessung im Liegen beträgt $\fH$ noch \qty{149}{\per\minute} und sinkt bis zum Ende der Erholungsmessung auf \qty{122}{\per\minute}. Von \num{1559} RR-Intervallen wurden fünf als Ausreißer verworfen (graue Einzelpunkte außerhalb der gefilterten Kurve). Zwei davon liegen in den ersten \qty{5}{\second}; die R-Zacken sind dort richtig erkannt, der kurze Einbruch auf \qty{74}{\per\minute} ist also kein Randeffekt.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{Images/A8_HF_gesamt.pdf}
-\caption[Herzfrequenz im gesamten Ergometerversuch]{Herzfrequenz pro Schlag (Punkte) und gefiltert (Linie) im gesamten Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; zwischen \qty{358}{\second} und \qty{439}{\second} keine Aufzeichnung.}
+\caption[Herzfrequenz im gesamten Ergometerversuch]{Herzfrequenz pro Schlag (Punkte) und gefiltert (Linie) im gesamten Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; grau: Lücke zwischen den Aufnahmen.}
 \label{fig:hf_gesamt}
 \end{figure}
 
@@ -443,24 +446,24 @@ mit $\dot V_\mathrm{HMV}$ Herzminutenvolumen in \unit{\liter\per\minute}, $\fH$ 
 \subsubsection*{Herzfrequenz nach Belastungsende (10a)}
 % Gefilterte HF (4 min) plotten, Ende der Aktivitaet markieren. (1 Darstellung, 1 P.)
 
-\abb{fig:hf_erholung} zeigt \qty{1}{\minute} vor und \qty{3}{\minute} nach dem Belastungsende bei \qty{300}{\second}. Das Muskelrauschen im EKG (\qtyrange{60}{200}{\hertz}) stützt diesen Zeitpunkt: Es erreicht zwischen \qty{300}{\second} und \qty{315}{\second} mit dem \num{2,2}-fachen des Ruhewerts sein Maximum und fällt danach auf das \num{1,4}-fache.
+\abb{fig:hf_erholung} zeigt die Herzfrequenz ab \qty{1}{\minute} vor dem Belastungsende bis zum Ende der Aufnahme. Bei nur \qty{3}{\minute} nach dem Stopp wären wegen der Lücke lediglich etwa \qty{100}{\second} Daten zu sehen. Laut Protokoll endete das Treten bei \qty{300}{\second}. Herzfrequenz (\qty{187}{\per\minute}) und Muskelrauschen im EKG (\qtyrange{60}{200}{\hertz}, \num{2,2}-fach statt danach \num{1,4}-fach des Ruhewerts) fallen aber erst ab etwa \qty{315}{\second}; dieser Zeitpunkt wird daher als Belastungsende verwendet.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{Images/A10_HF_Erholung.pdf}
-\caption[Herzfrequenz nach Belastungsende]{Herzfrequenz \qty{1}{\minute} vor bis \qty{3}{\minute} nach dem Belastungsende (gestrichelt); gepunktet: mittlere Herzfrequenz der Ruhephase auf dem Ergometer; zwischen \qty{358}{\second} und \qty{439}{\second} keine Aufzeichnung.}
+\caption[Herzfrequenz nach Belastungsende]{Herzfrequenz ab \qty{1}{\minute} vor dem Belastungsende (gestrichelt) bis zum Ende der Aufnahme; gepunktet: Mittelwert der Ruhephase auf dem Ergometer (\qty{116}{\per\minute}); grau: Lücke zwischen den Aufnahmen.}
 \label{fig:hf_erholung}
 \end{figure}
 
 \subsubsection*{Rückkehr zum Ruhepuls (10b)}
 % Kehrt die HF zum Ruhepuls zurueck? Wie lange, und warum dauert es so lange? (1 P.)
 
-Innerhalb der Aufzeichnung kehrt die Herzfrequenz nicht vollständig zum Ruhepuls zurück. Typisch ist nach dem Stopp zunächst ein schneller Abfall durch den wieder aktiven Vagus~\cite{imai1994}. Hier sinkt $\fH$ in der ersten Minute aber nur von \qty{188}{\per\minute} auf \qty{181}{\per\minute}. Das Muskelrauschen liegt in dieser Minute noch über dem Ruhewert, die Muskulatur war vor dem Hinlegen also noch nicht entspannt. Im Liegen beträgt $\fH$ zuerst \qty{149}{\per\minute} und \qty{180}{\second} nach Belastungsende \qty{140}{\per\minute}. Nach etwa \qty{360}{\second} kommt sie dem Wert vor der Belastung (\qty{116}{\per\minute}) erstmals bis auf \qty{5}{\per\minute} nahe, am Ende liegt sie bei \qty{122}{\per\minute}. Die \qty{83}{\per\minute} des Ruhe-EKG werden nicht erreicht. Der weitere Abfall hängt auch vom Abklingen der Sympathikusaktivität ab und dauert nach hoher Belastung länger~\cite{imai1994}, hier nach \qty{400}{\watt} in der letzten Minute.
+Innerhalb der Aufzeichnung kehrt die Herzfrequenz nicht vollständig zum Ruhepuls zurück. Typisch ist nach dem Stopp zunächst ein schneller Abfall durch den wieder aktiven Vagus~\cite{imai1994}. Er ist hier nur teilweise erfasst: Bis zum Ende der ersten Aufnahme \qty{43}{\second} nach dem Stopp sinkt $\fH$ von \qty{187}{\per\minute} auf \qty{181}{\per\minute}, danach fehlen etwa \qty{81}{\second}, die nur aus den Speicherzeitpunkten der Dateien geschätzt sind. Im Liegen beträgt $\fH$ zuerst \qty{149}{\per\minute}, \qty{180}{\second} nach dem Stopp \qty{133}{\per\minute} und am Ende \qty{122}{\per\minute}. Dem Wert vor der Belastung (\qty{116}{\per\minute}) kommt sie erst nach etwa \qty{340}{\second} bis auf \qty{5}{\per\minute} nahe, die \qty{83}{\per\minute} des Ruhe-EKG werden nicht erreicht. Der weitere Abfall hängt auch vom Abklingen der Sympathikusaktivität ab und dauert nach hoher Belastung länger~\cite{imai1994}, hier nach \qty{400}{\watt} in der letzten Minute.
 
 \subsubsection*{Erholung bei Trainierten (10c)}
 % Ist die Erholungszeit bei Athleten kuerzer als bei Untrainierten? Warum? (1 P.)
 
-Ja. Bei Ausdauertrainierten fällt die Herzfrequenz nach Belastungsende schneller ab, weil der Vagus schneller wieder aktiv wird~\cite{imai1994}. Außerdem haben Trainierte einen niedrigeren Ruhepuls~\cite{openstaxAP} und damit nach \gl{eq:hmv} ein größeres Schlagvolumen.
+Ja. Bei Ausdauertrainierten fällt die Herzfrequenz nach Belastungsende schneller ab, weil der Vagus schneller wieder aktiv wird~\cite{imai1994}.
 
 %% ---------------------------------------------------------------------------
 \subsection{Metabolischer Energieverbrauch (Aufgabe 11)}
@@ -468,7 +471,7 @@ Ja. Bei Ausdauertrainierten fällt die Herzfrequenz nach Belastungsende schnelle
 % Metabolischen Energieverbrauch ueber die Zeit mit gewaehlter Gleichung aus
 % Hiilloskorpi et al. berechnen. Ergibt die relative Aenderung Sinn? (1 Darstellung, wenige Saetze, 2 P.)
 
-Der Energieumsatz wird aus der gefilterten Herzfrequenz mit \gl{eq:ee} nach Hiilloskorpi et al.~\cite{hiilloskorpi2003}, zitiert nach~\cite{zaekov2019}, abgeschätzt. Gewählt wurde die Gleichung für Männer bei hoher Aktivität, weil $\fH$ im ganzen Versuch mindestens \qty{100}{\per\minute} beträgt und die Grenze zur niedrigen Aktivität bei \qtyrange{80}{100}{\per\minute} liegt:
+Der Energieumsatz wird aus der gefilterten Herzfrequenz mit \gl{eq:ee} nach Hiilloskorpi et al.~\cite{hiilloskorpi2003} abgeschätzt. Gewählt wurde die Gleichung für Männer bei hoher Aktivität, weil $\fH$ im ganzen Versuch mindestens \qty{100}{\per\minute} beträgt und die Grenze zwischen niedriger und hoher Aktivität meist bei \qtyrange{80}{100}{\per\minute} liegt:
 \begin{equation}
     P_\mathrm{met} = \num{3,56} - \num{0,0138} \cdot \fH - \num{0,1358} \cdot m + \num{0,00189} \cdot \fH \cdot m
     \label{eq:ee}
@@ -484,11 +487,11 @@ mit $P_\mathrm{met}$ Energieumsatz in \unit{\kcal\per\minute}, $\fH$ Herzfrequen
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{Images/A11_Energieverbrauch.pdf}
-\caption[Metabolischer Energieumsatz im Ergometerversuch]{Metabolischer Energieumsatz $P_\mathrm{met}$ nach \gl{eq:ee} im Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; zwischen \qty{358}{\second} und \qty{439}{\second} keine Aufzeichnung.}
+\caption[Metabolischer Energieumsatz im Ergometerversuch]{Metabolischer Energieumsatz $P_\mathrm{met}$ nach \gl{eq:ee} im Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; grau: Lücke zwischen den Aufnahmen.}
 \label{fig:energie}
 \end{figure}
 
-\abb{fig:energie} zeigt den Verlauf. Der Energieumsatz beträgt im Mittel \qty{530}{\watt} in Ruhe auf dem Ergometer, \qty{972}{\watt} beim Treten und \qty{629}{\watt} in der Erholung im Liegen. Die Richtung der Änderung ist sinnvoll, ihre Größe nicht. In Ruhe ist der Wert viel höher als der Ruheumsatz von etwa \qty{84}{\watt} (\qty{1730}{\kcal} pro Tag~\cite{dge2015}), weil die Herzfrequenz vermutlich durch Aufregung erhöht war. Beim Treten ist er zu niedrig: Bei \qty{400}{\watt} mechanischer Leistung und einem Wirkungsgrad von etwa \qty{20}{\percent} beim Radfahren~\cite{openstaxCP} wären etwa \qty{2000}{\watt} nötig, berechnet werden in der letzten Minute \qty{1064}{\watt}. Der Umsatz steigt also in Wirklichkeit deutlich stärker als um den berechneten Faktor \num{1,8}.
+\abb{fig:energie} zeigt den Verlauf. Der Energieumsatz beträgt im Mittel \qty{530}{\watt} in Ruhe auf dem Ergometer, \qty{982}{\watt} beim Treten und \qty{629}{\watt} in der Erholung im Liegen. Die Richtung der Änderung ist sinnvoll, ihre Größe nicht. In Ruhe ist der Wert viel höher als der Grundumsatz von etwa \qty{86}{\watt} (\qty{1775}{\kcal} pro Tag nach \gl{eq:hb}), weil die Herzfrequenz vermutlich durch Aufregung erhöht war. Beim Treten ist er zu niedrig: Bei \qty{400}{\watt} mechanischer Leistung und einem Wirkungsgrad von etwa \qty{20}{\percent} beim Radfahren~\cite{openstaxCP} wären etwa \qty{2000}{\watt} nötig, berechnet werden in der letzten Minute \qty{1075}{\watt}. Der Umsatz steigt also in Wirklichkeit deutlich stärker als um den berechneten Faktor \num{1,9}.
 
 %% ---------------------------------------------------------------------------
 \subsection{Gesamter Energieverbrauch (Aufgabe 12)}
@@ -501,7 +504,19 @@ Die Gesamtenergie folgt nach \gl{eq:energie} aus der Integration des Energieumsa
     E = \int_{0}^{t_\mathrm{end}} P_\mathrm{met}(t)\,\mathrm{d}t
     \label{eq:energie}
 \end{equation}
-mit $E$ Energie in \unit{\joule}, $P_\mathrm{met}$ Energieumsatz in \unit{\watt} und $t_\mathrm{end}$ Versuchsdauer in \unit{\second}. Die Lücke zwischen den Aufnahmen wurde linear überbrückt und trägt \qty{18}{\kcal} bei. \tab{tab:energie} zeigt die Ergebnisse, zum Beispiel $\qty{133}{\kcal} / \qty{2800}{\kcal} = \qty{4,8}{\percent}$ des Tagesbedarfs bei einem Aktivitätsfaktor von \num{1,6}. Der Versuch entspricht damit etwa einer Vierteltafel Schokolade. Wegen der Ungenauigkeit von \gl{eq:ee} ist das nur eine grobe Schätzung.
+mit $E$ Energie in \unit{\joule}, $P_\mathrm{met}$ Energieumsatz in \unit{\watt} und $t_\mathrm{end}$ Versuchsdauer in \unit{\second}. Die Lücke zwischen den Aufnahmen wurde linear überbrückt und trägt \qty{18}{\kcal} bei. Der Tagesbedarf $E_\mathrm{Tag} = \mathrm{PAL} \cdot E_\mathrm{G}$ folgt aus dem Grundumsatz $E_\mathrm{G}$ nach Harris und Benedict~\cite{harris1918} und dem Aktivitätsfaktor $\mathrm{PAL} = 1{,}6$~\cite{dge2015}:
+\begin{equation}
+    E_\mathrm{G} = \num{66,4730} + \num{13,7516} \cdot m + \num{5,0033} \cdot h - \num{6,7550} \cdot a
+    \label{eq:hb}
+\end{equation}
+mit $E_\mathrm{G}$ Grundumsatz in \unit{\kcal} pro Tag, $m$ Körpermasse in \unit{\kilo\gram}, $h$ Körpergröße in \unit{\centi\meter} und $a$ Alter in Jahren. Für die Versuchsperson gilt:
+\begin{equation}
+\begin{split}
+    E_\mathrm{Tag} &= \num{1,6} \cdot (\num{66,4730} + \num{13,7516} \cdot 67 + \num{5,0033} \cdot 183 - \num{6,7550} \cdot 19)\,\unit{\kcal}\\
+    &= \num{1,6} \cdot \qty{1775}{\kcal} = \qty{2840}{\kcal}
+\end{split}
+\end{equation}
+\tab{tab:energie} zeigt die Ergebnisse, zum Beispiel $\qty{133}{\kcal} \cdot \frac{\qty{4184}{\joule}}{\qty{1}{\kcal}} = \qty{5,6e5}{\joule}$, $\qty{133}{\kcal} / \qty{547}{\kcal} = \num{0,24}$ Tafeln und $\qty{133}{\kcal} / \qty{2840}{\kcal} = \qty{4,7}{\percent}$ des Tagesbedarfs. Der Versuch entspricht damit etwa einer Vierteltafel Schokolade. Wegen der Ungenauigkeit von \gl{eq:ee} ist das nur eine grobe Schätzung.
 
 \begin{table}[H]
 \centering
@@ -516,7 +531,7 @@ Energie $E$ in \unit{\joule} & -- & \num{5,6e5} \\
 Energie $E$ in \unit{\kcal} & -- & \num{133} \\
 Ritter-Sport-Tafeln (Alpenmilch, \qty{100}{\gram}) & \qty{547}{\kcal}~\cite{rittersport} & \num{0,24} \\
 Bier (\qty{0,5}{\liter}) & \qty{200}{\kcal}~\cite{bioeg2022} & \num{0,67} \\
-Anteil am Tagesbedarf in \unit{\percent} & \qty{2800}{\kcal} (Mann, 19 bis unter 25 Jahre)~\cite{dge2015} & \num{4,8} \\
+Anteil am Tagesbedarf in \unit{\percent} & \qty{2840}{\kcal} nach \gl{eq:hb} & \num{4,7} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -557,15 +572,18 @@ Anteil am Tagesbedarf in \unit{\percent} & \qty{2800}{\kcal} (Mann, 19 bis unter
 \toprule
 Zeichen & Bedeutung & Einheit bzw. Wert \\
 \midrule
-$E$ & Energie & \unit{\joule} \\
+$a$ & Alter & \qty{19}{Jahre} \\
+$E$ & Energie, Grundumsatz, Tagesbedarf & \unit{\joule}, \unit{\kcal} \\
 $f$ & Frequenz, Abtastrate, Herzfrequenz & \unit{\hertz}, \unit{\per\minute} \\
 $f_\mathrm{g}$ & Grenzfrequenz des Tiefpasses & \qty{40}{\hertz} \\
 $f_\mathrm{s}$ & Abtastrate nach dem Resampling & \qty{1000}{\hertz} \\
+$h$ & Körpergröße & \qty{183}{\centi\meter} \\
 $m$ & Körpermasse & \qty{67}{\kilo\gram} \\
 $n$ & Anzahl der RR-Intervalle & -- \\
 $N$ & ADC-Wert & -- \\
 $N_\mathrm{max}$ & größter ADC-Wert (\SI{10}{\bit}) & \num{1023} \\
 $P$ & metabolischer Energieumsatz & \unit{\watt} \\
+$\mathrm{PAL}$ & Aktivitätsfaktor & \num{1,6} \\
 $S$ & Leistungsdichte der Spannung & \unit{\volt\squared\per\hertz} \\
 $\sigma$ & Standardabweichung der RR-Intervalle (SDNN) & \unit{\milli\second} \\
 $t$ & Zeit & \unit{\second} \\
