@@ -66,7 +66,7 @@
 \renewcommand\contentsname{inhaltsverzeichnis.}
 \renewcommand\listfigurename{abbildungsverzeichnis.}
 \renewcommand\listtablename{tabellenverzeichnis.}
-\newcommand{\pmq}[3]{$(\num{#1} \pm \num{#2})\,\unit{#3}$}
+\newcommand{\pmq}[3]{$(\num{#1}\mskip4mu{\pm}\mskip4mu\num{#2})\,\unit{#3}$} % feste Abstaende um +-, schrumpfen nicht im Blocksatz
 \newcommand{\abb}[1]{Abb.~\ref{#1}}
 \newcommand{\tab}[1]{Tab.~\ref{#1}}
 \newcommand{\gl}[1]{Gl.~\eqref{#1}}
@@ -115,95 +115,33 @@
 \renewcommand{\footrulewidth}{0pt}
 
 %% ===========================================================================
-\section{Einleitung}
+\section*{Einleitung}
+\addcontentsline{toc}{section}{Einleitung}
+\markboth{Einleitung}{Einleitung}
 \label{sec:einleitung}
 
-Ziel des Labors ist die Aufnahme eines einkanaligen Elektrokardiogramms (EKG) mit einem Arduino-basierten Messsystem und dessen Auswertung in Python. Aus dem gefilterten EKG werden die R-Zacken detektiert, daraus die Herzfrequenz $\fH$ und die Herzfrequenzvariabilität (HRV) bestimmt und der Verlauf von $\fH$ in Ruhe, unter Belastung auf dem Fahrradergometer und in der Erholung interpretiert. Abschließend wird aus $\fH$ der metabolische Energieverbrauch nach Hiilloskorpi et al.~\cite{hiilloskorpi2003} abgeschätzt.
+Ziel des Labors ist die Aufnahme eines Elektrokardiogramms (EKG) mit einem Arduino-basierten Messsystem und die Auswertung in Python: R-Zacken, Herzfrequenz $\fH$ und Herzfrequenzvariabilität (HRV) in Ruhe, bei Belastung auf dem Fahrradergometer und in der Erholung sowie der daraus geschätzte Energieverbrauch. Die Kapitel 1 bis 12 entsprechen den Aufgaben 1 bis 12. Alle Abbildungen werden im Notebook \file{MainCode2.ipynb} erzeugt.
 
-Die Auswertung erfolgt vollständig im Notebook \file{MainCode2.ipynb}, das alle Abbildungen dieses Berichts erzeugt. Abschnitt~\ref{sec:versuch} beschreibt Messsystem und Versuchsablauf, Abschnitt~\ref{sec:methoden} die Signalverarbeitung und Abschnitt~\ref{sec:ergebnisse} beantwortet die Aufgabenstellungen.
-
-%% ===========================================================================
-\section{Versuchsbeschreibung}
-\label{sec:versuch}
-
-\subsection{Messsystem (Aufgabe 1)}
-\label{sec:messsystem}
-% Diagramme des Messsystems: jede Komponente, jeden Bus (Bustyp + Geschwindigkeit)
-% und jeden Signalpfad beschriften und kurz beschreiben (1-2 Saetze pro Komponente). (2 P.)
-
-\abb{fig:messsystem} zeigt den Messaufbau mit allen Komponenten, Signalpfaden und Versorgungsleitungen. Durchgezogene Pfeile kennzeichnen den Signalpfad, punktierte Pfeile die Spannungsversorgung.
-
-\begin{figure}[!htb]
-\centering
-\begin{tikzpicture}[
-    font=\footnotesize, >={Stealth[length=2mm]},
-    blk/.style={draw, thick, rounded corners=2pt, align=center, minimum height=1.45cm,
-                text width=1.7cm, fill=MSBlue!7},
-    sig/.style={->, thick},
-    pwr/.style={->, densely dotted, thick},
-    lbl/.style={font=\scriptsize, align=center}]
-  \node[blk, text width=1.55cm] (el)  {Elektroden\\Manubrium,\\V6, C7};
-  \node[blk, text width=1.6cm, right=1.3cm of el]  (amp) {EMG/EKG-\\Sensor};
-  \node[blk, right=1.35cm of amp] (uno) {ATmega328P\\ADC \SI{10}{\bit}};
-  \node[blk, right=0.85cm of uno] (usb) {USB-Seriell-\\Wandler};
-  \node[blk, text width=1.45cm, right=1.4cm of usb] (pc)  {Laptop\\Python\\(pyserial)};
-  \node[draw, dashed, rounded corners=3pt, inner sep=4pt, fit=(uno)(usb),
-        label={[font=\scriptsize, inner sep=1pt]above:RedBoard}] (rb) {};
-  \node[blk, below=1.1cm of pc, minimum height=0.9cm] (csv) {CSV-Datei\\\texttt{\scriptsize timestamp\_us;\\adc}};
-  \node[draw, dashed, rounded corners=2pt, align=center, font=\scriptsize, above=0.7cm of pc] (netz)
-       {Netzteil \SI{230}{\volt}, \SI{50}{\hertz}\\(nur Aufgabe 2)};
-
-  \draw[sig] (el) -- node[lbl, above] {analog} node[lbl, below] {µV bis mV} (amp);
-  \draw[sig] (amp) -- node[lbl, above] {analog\\VOUT} node[lbl, below] {0--\qty{3,3}{\volt}\\an A0} (uno);
-  \draw[sig] (uno) -- node[lbl, above] {UART\\\SI{1}{\mega\baud}} node[lbl, below] {8-Byte-\\Pakete} (usb);
-  \draw[sig] (usb) -- node[lbl, above] {USB 2.0\\\SI{12}{Mbit/s}} (pc);
-  \draw[sig] (pc) -- node[lbl, right] {Datei-\\export} (csv);
-  \draw[pwr, dashed] (netz) -- (pc);
-  \draw[pwr] ($(rb.south)+(-1.2,0)$) -- ++(0,-0.5) -| node[lbl, pos=0.25, below] {\SI{3,3}{\volt}, GND} (amp.south);
-  \draw[pwr] ($(pc.south west)+(0.25,0)$) -- ++(0,-0.75) -| node[lbl, pos=0.25, below] {\SI{5}{\volt} über USB} ($(rb.south)+(1.2,0)$);
-\end{tikzpicture}
-\caption[Blockschaltbild des EKG-Messsystems]{Blockschaltbild des EKG-Messsystems. Durchgezogen: Signalpfad mit Schnittstelle und Übertragungsrate; punktiert: Spannungsversorgung; gestrichelt: Netzteil, das nur im Versuch zum Netzeinfluss (Aufgabe 2) angeschlossen war.}
-\label{fig:messsystem}
-\end{figure}
-
-\begin{itemize}
-    \setlength{\itemsep}{0pt}\setlength{\parskip}{3pt}
-    \item Elektroden: Drei Einweg-Klebeelektroden leiten die Potenzialdifferenz der Herzerregung von der Haut ab. Sie kleben am Manubrium (weiß), am linken Ableitpunkt V6 (rot) und als Referenz am Halswirbel C7 (schwarz).
-    \item EMG/EKG-Sensor: Der Sensor verstärkt die Differenzspannung zwischen Manubrium und V6 und gibt sie mit einem Gleichanteil als analoge Spannung am Ausgang VOUT aus. Versorgt wird er vom Mikrocontroller mit \qty{3,3}{\volt}.
-    \item Mikrocontroller: Das SparkFun RedBoard ist Arduino-kompatibel. Der 10-bit-ADC des ATmega328P tastet den Ausgang an Pin A0 mit $U_\mathrm{ref} = \qty{5}{\volt}$ ab, versieht jeden Wert mit einem Mikrosekunden-Zeitstempel und sendet beides als Datenpaket (Abschnitt~\ref{sec:code}).
-    \item USB-Seriell-Wandler: Ein Wandler auf dem RedBoard setzt die UART-Daten des ATmega328P (\qty{1000000}{Bd}) auf USB um. Das USB-Kabel versorgt das Board zugleich mit \qty{5}{\volt}.
-    \item Laptop mit Python: Ein Python-Skript liest den Datenstrom, prüft jedes Paket und speichert Zeitstempel und ADC-Wert in einer CSV-Datei, die im Notebook \file{MainCode2.ipynb} ausgewertet wird.
-\end{itemize}
-
-\subsection{Materialien}
-\label{sec:material}
-
-Die verwendeten Materialien sind in \tab{tab:material} zusammengefasst.
+Das verwendete Material zeigt \tab{tab:material}, den Ablauf der Messungen \tab{tab:messungen}. Alle Messungen stammen von einer Versuchsperson (männlich, \qty{19}{Jahre}, \qty{67}{\kilo\gram}, \qty{183}{\centi\meter}). Beim Wechsel vom Ergometer ins Liegen wurde etwa \qty{81}{\second} lang nicht aufgezeichnet; die Dauer wurde aus den Speicherzeitpunkten der beiden Dateien geschätzt.
 
 \begin{table}[H]
 \centering
-\caption[Verwendete Materialien und Geräte]{Verwendete Materialien und Geräte.}
+\caption[Verwendetes Material]{Verwendetes Material.}
 \label{tab:material}
 \small
-\begin{tabular}{r l l}
+\begin{tabular}{r l}
 \toprule
-Anzahl & Bezeichnung & Spezifikation \\
+Anzahl & Bezeichnung \\
 \midrule
-1 & Mikrocontroller SparkFun RedBoard & ATmega328P, \SI{16}{\mega\hertz}, ADC \SI{10}{\bit} \\
-1 & EMG/EKG-Sensor & analoger Ausgang, Versorgung \SI{3,3}{\volt} \\
-3 & Einweg-Klebeelektroden & mit Druckknopf \\
-3 & Jumper-Kabel & GND, VCC, VOUT \\
-1 & USB-Kabel & Datenübertragung und Versorgung \SI{5}{\volt} \\
-1 & Laptop & Python 3, pyserial, NumPy, SciPy, pandas \\
-1 & Fahrradergometer & Leistung einstellbar \\
+1 & Arduino Uno mit USB-Kabel \\
+1 & EMG-Modul mit Elektrodenkabel (Klinkenstecker) \\
+3 & Einweg-Klebeelektroden \\
+3 & Jumper-Kabel \\
+1 & Laptop mit Arduino IDE und Python \\
+1 & Fahrradergometer \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Versuchsablauf}
-\label{sec:ablauf}
-
-Alle Messungen wurden an derselben Versuchsperson aufgenommen (männlich, \qty{19}{Jahre}, \qty{67}{\kilo\gram}, \qty{183}{\centi\meter}). \tab{tab:messungen} gibt einen Überblick; die Dauer folgt aus den Arduino-Zeitstempeln. Zwischen Belastungs- und Erholungsmessung wechselte die Versuchsperson vom Ergometer ins Liegen. Da der Arduino bei jeder Aufnahme neu startet, wurde diese Lücke aus den Speicherzeitpunkten der beiden Dateien zu etwa \qty{81}{\second} bestimmt.
 
 \begin{table}[H]
 \centering
@@ -216,139 +154,150 @@ Messung & Ablauf & {Dauer in \unit{\second}} \\
 \midrule
 Ruhe-EKG & \qty{10}{\minute} ruhig sitzend & 598 \\
 Netzeinfluss & je eine Aufnahme ohne und mit Netzteil am Laptop & {je 8,5} \\
-Belastung & \qty{2}{\minute} Ruhe sitzend auf dem Ergometer, gut \qty{3}{\minute} Treten (Beginn bei \qty{200}{\watt}, sofort auf \qty{300}{\watt} erhöht, letzte Minute \qty{400}{\watt}), danach sitzend & 358 \\
+Belastung & \qty{2}{\minute} Ruhe sitzend auf dem Ergometer, \qty{3}{\minute} Treten (Beginn bei \qty{200}{\watt}, sofort auf \qty{300}{\watt} erhöht, letzte Minute \qty{400}{\watt}), danach sitzend & 358 \\
 Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 %% ===========================================================================
-\section{Signalverarbeitung}
-\label{sec:methoden}
-\label{sec:signalverarbeitung}
+\section{Messsystem}
+\label{sec:messsystem}
+% Diagramme des Messsystems: jede Komponente, jeden Bus (Bustyp + Geschwindigkeit)
+% und jeden Signalpfad beschriften und kurz beschreiben (1-2 Saetze pro Komponente). (2 P.)
 
-\textit{Umrechnung in Spannung.} Für die Darstellung wird der ADC-Wert $N$ mit \gl{eq:adc} in die Spannung $U$ am Pin A0 umgerechnet. Ein 10-bit-ADC liefert die Werte $0$ bis $N_\mathrm{max} = 2^{10}-1 = \num{1023}$:
+\abb{fig:messsystem} zeigt den Aufbau des Messsystems.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize, >={Stealth[length=2mm]},
+    blk/.style={draw, thick, rounded corners=2pt, align=center, minimum height=1.3cm,
+                text width=1.7cm, fill=MSBlue!7},
+    sig/.style={->, thick},
+    pwr/.style={->, densely dotted, thick},
+    lbl/.style={font=\scriptsize, align=center}]
+  \node[blk] (el)  {Elektroden\\Manubrium,\\V6, C7};
+  \node[blk, right=1.8cm of el]  (emg) {EMG-Modul};
+  \node[blk, right=1.8cm of emg] (uno) {Arduino Uno\\ADC \SI{10}{\bit}};
+  \node[blk, right=1.8cm of uno] (pc)  {Laptop\\Serial-Read-\\Notebook};
+  \node[draw, dashed, rounded corners=2pt, align=center, font=\scriptsize, above=0.6cm of pc] (netz)
+       {Netzteil \SI{230}{\volt}, \SI{50}{\hertz}\\(nur Aufgabe 2)};
+  \draw[sig] (el) -- node[lbl, above] {Klinken-\\stecker} node[lbl, below] {analog} (emg);
+  \draw[sig] (emg) -- node[lbl, above] {Jumper-\\Kabel} node[lbl, below] {VOUT\\an A0} (uno);
+  \draw[sig] (uno) -- node[lbl, above] {USB, seriell} node[lbl, below] {\SI{1}{\mega\baud}} (pc);
+  \draw[pwr, dashed] (netz) -- (pc);
+  \draw[pwr] ($(uno.south)+(-0.4,0)$) -- ++(0,-0.6) -| node[lbl, pos=0.25, below] {\SI{3,3}{\volt}, GND (Jumper-Kabel)} (emg.south);
+  \draw[pwr] (pc.south) -- ++(0,-0.6) -| node[lbl, pos=0.25, below] {Versorgung \SI{5}{\volt} über USB} ($(uno.south)+(0.4,0)$);
+\end{tikzpicture}
+\caption[Blockschaltbild des Messsystems]{Blockschaltbild des Messsystems. Durchgezogen: Signalpfad mit Verbindung und Übertragungsrate; punktiert: Spannungsversorgung; gestrichelt: Netzteil, nur in Aufgabe 2 angeschlossen.}
+\label{fig:messsystem}
+\end{figure}
+
+\begin{itemize}
+    \setlength{\itemsep}{0pt}\setlength{\parskip}{3pt}
+    \item Elektroden: Drei Klebeelektroden sitzen am Manubrium (weiß), am linken Ableitpunkt V6 (rot) und als Referenz am Halswirbel C7 (schwarz). Sie sind über ein Kabel mit Klinkenstecker am EMG-Modul angeschlossen.
+    \item EMG-Modul: Es verstärkt die Spannung zwischen Manubrium und V6 und gibt sie am Ausgang VOUT als analoge Spannung aus. Versorgt wird es über Jumper-Kabel vom Arduino mit \qty{3,3}{\volt}.
+    \item Arduino Uno: Der 10-bit-ADC misst VOUT an Pin A0, der Sketch sendet jeden Wert mit Zeitstempel seriell über USB mit \qty{1}{\mega\baud} (Kapitel~\ref{sec:code}). Über dasselbe USB-Kabel wird der Uno mit \qty{5}{\volt} versorgt.
+    \item Laptop: Das von der Lehrperson bereitgestellte Serial-Read-Notebook empfängt die Daten und speichert sie als CSV-Datei, ausgewertet wird in \file{MainCode2.ipynb}.
+\end{itemize}
+
+%% ===========================================================================
+\section{Einfluss der Netzversorgung}
+\label{sec:netz}
+% Was zeigt der serielle Plotter ohne Netzanschluss? Was passiert, wenn man mit beiden
+% Haenden das Gehaeuse des Laptops am Stromnetz greift? (kurze Erklaerung, 1 P.)
+
+Der serielle Plotter wurde nicht verwendet: Der Sketch sendet binäre Pakete mit \qty{1}{\mega\baud}, und der serielle Monitor der Arduino IDE ist laut Versuchsanleitung für so hohe Datenraten nicht geeignet. Die Rohdaten wurden deshalb in Python dargestellt und dafür mit \gl{eq:adc} in die Spannung an A0 umgerechnet:
 \begin{equation}
     U = \frac{N}{N_\mathrm{max}} \cdot U_\mathrm{ref}
     \label{eq:adc}
 \end{equation}
-mit $U$ Spannung in \unit{\volt}, $N$ ADC-Wert (dimensionslos), $N_\mathrm{max}$ größter ADC-Wert und $U_\mathrm{ref} = \qty{5}{\volt}$ Referenzspannung. Beispiel für die erste R-Zacke in \abb{fig:rpeaks} mit $N = 387$:
+mit $U$ Spannung in \unit{\volt}, $N$ ADC-Wert, $N_\mathrm{max} = 2^{10}-1 = \num{1023}$ größter ADC-Wert und $U_\mathrm{ref} = \qty{5}{\volt}$ Referenzspannung. Beispiel für $N = 387$:
 \begin{equation}
     U = \frac{387}{1023} \cdot \qty{5}{\volt} = \qty{1,89}{\volt}
 \end{equation}
 
-\textit{Abtastrate.} Aus den Zeitstempeln $t_i$ folgt mit den Intervallen $\Delta t_i = t_{i+1} - t_i$ die mittlere Abtastrate
-\begin{equation}
-    \bar f_\mathrm{A} = \frac{1}{\overline{\Delta t}} = \frac{1}{\qty{193,85}{\micro\second}} = \qty{5159}{\hertz}
-    \label{eq:abtastrate}
-\end{equation}
-mit $\bar f_\mathrm{A}$ mittlere Abtastrate in \unit{\hertz} und $\overline{\Delta t}$ mittleres Abtastintervall in \unit{\second} (Ruhe-EKG, Standardabweichung \qty{5,3}{\micro\second}). Nur zehn der rund \num{3,1}~Millionen Intervalle sind länger als \qty{400}{\micro\second} (höchstens \qty{4,3}{\milli\second}). Sie betragen etwa ganzzahlige Vielfache von \qty{192}{\micro\second}, vermutlich gingen dort also einzelne Pakete bei der Übertragung verloren. Um diese Lücken zu schließen, wird das Signal zunächst linear auf ein gleichmäßiges \qty{5}{\kilo\hertz}-Raster interpoliert und anschließend mit Anti-Aliasing-Filter auf $f_\mathrm{s} = \qty{1}{\kilo\hertz}$ reduziert.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Images/A2_Netzeinfluss.pdf}
+\caption[Rohsignal und Spektrum ohne und mit Netzteil]{Rohsignal (oben, an einer R-Zacke bei $t = 0$ ausgerichtet) und Leistungsdichtespektrum $S_{UU}$ (unten) ohne Netzteil (durchgezogen) und mit Netzteil (gestrichelt).}
+\label{fig:netz}
+\end{figure}
 
-\textit{Filter.} Die Filterung soll Muskelrauschen und die \qty{50}{\hertz}-Störung dämpfen, ohne Höhe und Lage der R-Zacke zu verändern, weil beides in den Aufgaben~3 und~5 ausgewertet wird. Das EKG wird dafür mit einem Butterworth-Tiefpass 4.~Ordnung vorwärts und rückwärts gefiltert (\texttt{filtfilt}), sodass keine Phasenverschiebung entsteht. Die normierte Grenzfrequenz $W_\mathrm{n} = 0{,}08$ bezieht sich auf die halbe Abtastrate:
+\abb{fig:netz} zeigt, dass das EKG in beiden Fällen sauber zu erkennen ist. Mit Netzteil ist im Spektrum eine deutliche Spitze bei \qty{50}{\hertz} zu sehen, weil das Messsystem über den Laptop mit dem Stromnetz verbunden ist. Die Störung ist aber schwächer als erwartet, denn die Versuchsperson hat das Gehäuse dabei versehentlich nicht berührt (Fehler in der Durchführung). Mit beiden Händen am Gehäuse läge am ganzen Körper eine \qty{50}{\hertz}-Spannung an. Da die Elektroden nie ganz gleich gut ankoppeln, würde ein Teil davon wie das EKG verstärkt und wäre auch im Zeitverlauf als Brummen sichtbar.
+
+%% ===========================================================================
+\section{EKG in Ruhe und Wellenmorphologie}
+\label{sec:wellen}
+% Experiment in Ruhe fuer alle Teilnehmer, ca. 5 s gefilterte Daten plotten.
+% Fuer eine Person P-Welle, QRS-Komplex, T-Welle markieren. Physiologischen Ursprung
+% beschreiben. (1 Darstellung, 1 Paragraph, 3 P.)
+
+Das Ruhe-EKG wurde mit etwa \qty{5,2}{\kilo\hertz} aufgenommen (Kapitel~\ref{sec:code}) und für die Auswertung auf $f_\mathrm{s} = \qty{1}{\kilo\hertz}$ reduziert. Danach wird es mit einem Butterworth-Tiefpass 4.~Ordnung vorwärts und rückwärts gefiltert (\texttt{filtfilt}), damit sich die R-Zacke zeitlich nicht verschiebt:
 \begin{equation}
     f_\mathrm{g} = W_\mathrm{n} \cdot \frac{f_\mathrm{s}}{2} = 0{,}08 \cdot \frac{\qty{1000}{\hertz}}{2} = \qty{40}{\hertz}
     \label{eq:grenzfrequenz}
 \end{equation}
-mit $f_\mathrm{g}$ Grenzfrequenz in \unit{\hertz}, $W_\mathrm{n}$ normierte Grenzfrequenz (dimensionslos) und $f_\mathrm{s}$ Abtastrate in \unit{\hertz}. \abb{fig:filter} vergleicht das Original mit dem gefilterten Signal. Bei $W_\mathrm{n} = 0{,}04$ bleiben im Mittel nur \qty{89}{\percent} der R-Amplitude erhalten, bei $0{,}06$ sind es \qty{98}{\percent} und ab $0{,}08$ \qty{100}{\percent}. Eine \qty{50}{\hertz}-Störung wird bei $0{,}08$ um \qty{17}{\deci\bel} gedämpft, bei $0{,}10$ nur noch um \qty{6}{\deci\bel}. Gewählt wurde daher $W_\mathrm{n} = 0{,}08$.
+mit $f_\mathrm{g}$ Grenzfrequenz in \unit{\hertz}, $W_\mathrm{n}$ normierte Grenzfrequenz und $f_\mathrm{s}$ Abtastrate in \unit{\hertz}. Bei $W_\mathrm{n} = 0{,}08$ bleibt die R-Zacke vollständig erhalten, bei $0{,}04$ wird sie deutlich flacher (\abb{fig:filter}). Die \qty{50}{\hertz}-Störung wird trotzdem um \qty{17}{\deci\bel} gedämpft.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/Filterwahl.pdf}
 \caption[Ruhe-EKG vor und nach der Filterung]{Ruhe-EKG vor und nach der Filterung; links ein Herzschlag, rechts vergrößert die R-Zacke bei $t = \qty{0}{\milli\second}$. Original (grau, breit), $W_\mathrm{n} = 0{,}04$ (gestrichelt) und $W_\mathrm{n} = 0{,}08$ (durchgezogen).}
 \label{fig:filter}
 \end{figure}
 
-\textit{R-Zacken.} In Ruhe wird die Peaksuche aus \file{Lab2Functions.py} verwendet: Die Ableitung des EKG wird mit einer globalen Schwelle und einem Mindestabstand durchsucht, die R-Zacke ist das Maximum des EKG kurz danach. Bei Belastung schwanken Amplitude und Grundlinie stark, sodass eine globale Schwelle Schläge verpasst. Dort wird daher nur für die Suche ein Bandpass von \qtyrange{10}{30}{\hertz} angewendet und die Schwelle lokal auf \qty{35}{\percent} der maximalen QRS-Steigung der umgebenden \qty{5}{\second} gesetzt; der Mindestabstand von \qty{0,26}{\second} begrenzt $\fH$ auf höchstens \qty{230}{\per\minute}.
+\abb{fig:ekg_wellen} zeigt \qty{5}{\second} des gefilterten Ruhe-EKG. P- und T-Welle wurden als Maximum vor bzw. nach jeder R-Zacke gesucht, der QRS-Komplex reicht vom Minimum Q bis zum Minimum S.
 
-\textit{Herzfrequenz und HRV.} Das RR-Intervall $\TRR$ ist der Abstand zweier aufeinanderfolgender R-Zacken; daraus folgen die momentane Herzfrequenz und als Maß der HRV die Standardabweichung der RR-Intervalle (SDNN)~\cite{shaffer2017}:
-\begin{equation}
-    \fH = \frac{1}{\TRR}, \qquad
-    \sigma_\mathrm{NN} = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}\left(T_{\mathrm{RR},i} - \overline{T}_\mathrm{RR}\right)^2}
-    \label{eq:hf}
-\end{equation}
-mit $\fH$ Herzfrequenz in \unit{\per\minute}, $\TRR$ RR-Intervall in \unit{\second}, $\sigma_\mathrm{NN}$ SDNN in \unit{\milli\second} und $n$ Anzahl der RR-Intervalle. Beispiel für die ersten beiden R-Zacken in \abb{fig:rpeaks} bei \qty{300,696}{\second} und \qty{301,394}{\second}:
-\begin{equation}
-    \TRR = \qty{301,394}{\second} - \qty{300,696}{\second} = \qty{0,698}{\second}, \qquad
-    \fH = \frac{1}{\qty{0,698}{\second}} \cdot \frac{\qty{60}{\second}}{\qty{1}{\minute}} = \qty{86,0}{\per\minute}
-\end{equation}
-RR-Intervalle, die mehr als \qty{20}{\percent} vom Median der elf umgebenden Intervalle abweichen, gelten als Ausreißer. Sie werden für Mittelwert und SDNN verworfen und für den Verlauf von $\fH$ interpoliert. Der Verlauf wird zusätzlich mit demselben Tiefpass ($W_\mathrm{n} = 0{,}1$ bezogen auf die Schlagfolge) geglättet und im Folgenden als \enquote{gefiltert} bezeichnet.
-
-%% ===========================================================================
-\section{Beantwortung der Aufgabenstellung}
-\label{sec:ergebnisse}
-
-%% ---------------------------------------------------------------------------
-\subsection{Einfluss der Netzversorgung (Aufgabe 2)}
-\label{sec:netz}
-% Was zeigt der serielle Plotter ohne Netzanschluss? Was passiert, wenn man mit beiden
-% Haenden das Gehaeuse des Laptops am Stromnetz greift? (kurze Erklaerung, 1 P.)
-
-\abb{fig:netz} vergleicht Rohdaten mit dem Laptop im Akkubetrieb und am Netzteil; am Netzteil berühren beide Hände das Gehäuse. Im Zeitverlauf (oben) ist in beiden Fällen ein sauberes EKG zu erkennen. Die \qty{50}{\hertz}-Störung hat mit Netzteil nur eine Amplitude von etwa \qty{1,4}{\milli\volt} (ohne \qty{0,4}{\milli\volt}) und liegt damit unter einer ADC-Stufe von \qty{4,9}{\milli\volt}. Erst im Leistungsdichtespektrum (unten) wird sie deutlich: Ohne Netzteil liegt der Wert bei \qty{50}{\hertz} nur um den Faktor \num{2,9} über dem Median der Umgebung (\qtyrange{30}{70}{\hertz}), mit Netzteil um den Faktor \num{39,6}.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\textwidth]{Images/A2_Netzeinfluss.pdf}
-\caption[Rohsignal und Spektrum ohne und mit Netzteil]{Rohsignal (oben, \qty{1}{\second}, an einer R-Zacke bei $t = 0$ ausgerichtet) und Leistungsdichtespektrum $S_{UU}$ nach Welch (unten) ohne Netzteil (durchgezogen) und mit Netzteil (gestrichelt).}
-\label{fig:netz}
-\end{figure}
-
-Im Akkubetrieb hat das Messsystem keine leitende Verbindung zum Stromnetz, der Körper koppelt nur schwach kapazitiv an die Netzleitungen der Umgebung. Am Netzteil ist der Laptop mit dem Stromnetz verbunden. Berührt die Person das Gehäuse, liegt am ganzen Körper eine \qty{50}{\hertz}-Störspannung an, an beiden Elektroden gleich (Gleichtakt). Der Verstärker unterdrückt sie nur, solange beide Elektroden gleich gut ankoppeln; unterschiedliche Elektrodenimpedanzen wandeln einen Teil davon in eine Differenzspannung um, die wie das EKG verstärkt wird. Der Tiefpass aus \gl{eq:grenzfrequenz} dämpft diese Störung in der weiteren Auswertung.
-
-%% ---------------------------------------------------------------------------
-\subsection{EKG in Ruhe und Wellenmorphologie (Aufgabe 3)}
-\label{sec:wellen}
-% Experiment in Ruhe fuer alle Teilnehmer, ca. 5 s gefilterte Daten plotten.
-% Fuer eine Person P-Welle, QRS-Komplex, T-Welle markieren. Physiologischen Ursprung
-% beschreiben. (1 Darstellung, 1 Paragraph, 3 P.)
-
-\abb{fig:ekg_wellen} zeigt \qty{5}{\second} des gefilterten Ruhe-EKG. Für jede R-Zacke wurden die P-Welle als Maximum \qtyrange{250}{80}{\milli\second} vor R, der QRS-Komplex zwischen den Minima Q und S (je \qty{60}{\milli\second} vor und nach R) und die T-Welle als Maximum \qtyrange{150}{450}{\milli\second} nach R markiert.
-
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A3_PQRST.pdf}
-\caption[Ruhe-EKG mit P-Welle, QRS-Komplex und T-Welle]{Gefiltertes Ruhe-EKG (\qty{5}{\second}, Beginn bei \qty{300,35}{\second} der Aufnahme) mit markierter P-Welle, QRS-Komplex (rot) und T-Welle.}
+\caption[Ruhe-EKG mit P-Welle, QRS-Komplex und T-Welle]{Gefiltertes Ruhe-EKG (\qty{5}{\second}) mit P-Welle, QRS-Komplex und T-Welle, jeweils farbig hervorgehoben und beschriftet.}
 \label{fig:ekg_wellen}
 \end{figure}
 
-Jede Welle entspricht einem Abschnitt der elektrischen Erregung des Herzens~\cite{openstaxAP}. Die P-Welle entsteht bei der Depolarisation der Vorhöfe, die vom Sinusknoten ausgeht; wegen der geringen Muskelmasse der Vorhöfe ist sie klein. Der QRS-Komplex bildet die Depolarisation der Kammern ab, die über His-Bündel, Tawara-Schenkel und Purkinje-Fasern sehr schnell erfolgt; wegen der großen Muskelmasse hat er die größte Amplitude und überdeckt die gleichzeitige Repolarisation der Vorhöfe. Die T-Welle entsteht bei der Repolarisation der Kammern.
+Die P-Welle entsteht bei der Depolarisation der Vorhöfe, die vom Sinusknoten ausgeht. Der QRS-Komplex zeigt die schnelle Depolarisation der Kammern über His-Bündel, Tawara-Schenkel und Purkinje-Fasern. Wegen der großen Muskelmasse ist er am größten und überdeckt die Repolarisation der Vorhöfe. Die T-Welle entsteht bei der Repolarisation der Kammern~\cite{openstaxAP}.
 
-%% ---------------------------------------------------------------------------
-\subsection{Code zur Datenaufnahme (Aufgabe 4)}
+%% ===========================================================================
+\section{Code zur Datenaufnahme}
 \label{sec:code}
 % Arduino- und Python-Code beschreiben, der fuer die Aufnahme der Rohdaten verantwortlich ist.
 % (kurze Erklaerung, 1 P.)
 
-Der Arduino-Sketch \file{Lab2Code1.ino} (Anhang, Listing~\ref{lst:arduino}) liest in der Hauptschleife ohne Pause mit \texttt{analogRead(A0)} den ADC-Wert $N$ und unmittelbar danach mit \texttt{micros()} den Zeitstempel. Beide Werte werden in ein 8-Byte-Paket geschrieben: ein Synchronisationsbyte \texttt{0xAA}, \qty{4}{\Byte} Zeitstempel, \qty{2}{\Byte} ADC-Wert (beide little-endian) und eine XOR-Prüfsumme über die sechs Nutzbytes. \texttt{Serial.write} sendet das Paket binär mit \qty{1000000}{Bd}. Das Binärformat ist kürzer als eine Textausgabe und erlaubt so eine höhere Abtastrate.
+Der Arduino-Sketch (Anhang, Listing~\ref{lst:arduino}) liest in einer Endlosschleife mit \texttt{analogRead(A0)} den ADC-Wert und mit \texttt{micros()} einen Zeitstempel. Beide werden mit einem Synchronisationsbyte und einer Prüfsumme als 8-Byte-Paket binär mit \qty{1}{\mega\baud} gesendet. Da die Schleife ohne Pause läuft, ergibt sich eine Abtastrate von etwa \qty{5,2}{\kilo\hertz}. Das Notebook \file{serialRead.ipynb} (Listing~\ref{lst:python}) sucht im Datenstrom das Synchronisationsbyte, prüft die Prüfsumme und speichert Zeitstempel und ADC-Wert in einer CSV-Datei.
 
-Die Abtastung ist nicht zeitgesteuert, sondern läuft so schnell, wie die Schleife es zulässt. Begrenzt wird sie durch die ADC-Wandlung und die Übertragung eines Pakets aus \qty{8}{\Byte} mit je \qty{10}{\bit} (Start-, acht Daten- und Stoppbit):
-\begin{equation}
-    t_\mathrm{P} = \frac{\qty{8}{\Byte} \cdot \qty{10}{\bit\per \Byte}}{\qty{1000000}{\bit\per\second}} = \qty{80}{\micro\second}
-    \label{eq:paket}
-\end{equation}
-mit $t_\mathrm{P}$ Übertragungsdauer eines Pakets in \unit{\micro\second}. Die Übertragung läuft über den Sendepuffer teilweise parallel zur nächsten Wandlung. Gemessen wurden zu \qty{99,2}{\percent} Abtastintervalle von \qty{192}{\micro\second} oder \qty{200}{\micro\second}, im Mittel \qty{194}{\micro\second} (\gl{eq:abtastrate}).
-
-Das Python-Skript \file{serialRead.ipynb} (Listing~\ref{lst:python}) öffnet die serielle Schnittstelle, liest Blöcke zu \qty{256}{\Byte} in einen Puffer und sucht darin das Synchronisationsbyte. Stimmt die Prüfsumme, wird das Paket mit \texttt{struct.unpack} in Zeitstempel und ADC-Wert zerlegt; andernfalls wird nur dieses eine Byte verworfen und die Suche fortgesetzt, sodass sich der Datenstrom nach einem Fehler sofort neu synchronisiert. Die Werte werden blockweise als CSV-Datei gespeichert.
-
-%% ---------------------------------------------------------------------------
-\subsection{R-Zacken-Detektion (Aufgabe 5)}
+%% ===========================================================================
+\section{R-Zacken-Detektion}
 \label{sec:rpeaks}
 % Ca. 5 s gefiltertes Ruhe-EKG plotten, R-Zacken mit Ergebnis der Peaksuche labeln. (1 Darstellung, 1 P.)
 
-\abb{fig:rpeaks} zeigt denselben Ausschnitt mit den R-Zacken aus der Peaksuche von \file{Lab2Functions.py} (Abschnitt~\ref{sec:signalverarbeitung}). Alle sieben R-Zacken des Ausschnitts werden erkannt; P- und T-Wellen lösen keine Fehldetektion aus. Über die gesamten \qty{598}{\second} wurden \num{822} R-Zacken erkannt.
+Die R-Zacken werden mit der Peaksuche aus \file{Lab2Functions.py} bestimmt. Sie sucht Spitzen in der Ableitung des gefilterten EKG oberhalb einer festen Schwelle und nimmt das Maximum des EKG kurz danach als R-Zacke. \abb{fig:rpeaks} zeigt denselben Ausschnitt wie \abb{fig:ekg_wellen}, alle R-Zacken werden erkannt.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A5_R_Zacken.pdf}
 \caption[Ruhe-EKG mit detektierten R-Zacken]{Gefiltertes Ruhe-EKG (\qty{5}{\second}) mit den durch die Peaksuche detektierten R-Zacken (Kreuze).}
 \label{fig:rpeaks}
 \end{figure}
 
-%% ---------------------------------------------------------------------------
-\subsection{Herzfrequenz und HRV in Ruhe (Aufgabe 6)}
+%% ===========================================================================
+\section{Herzfrequenz und HRV in Ruhe}
 \label{sec:hrv}
 % Mittlere HF und HRV (Standardabweichung) in MainCode2 berechnen. (1 Tabelle, wenige Saetze, 2 P.)
 
-Mittlere Herzfrequenz und SDNN der Ruhemessung wurden mit \gl{eq:hf} berechnet und sind in \tab{tab:hrv} angegeben. Von \num{821} RR-Intervallen wurden \num{19} (\qty{2,3}{\percent}) als Ausreißer verworfen. Die robuste Peaksuche aus Abschnitt~\ref{sec:signalverarbeitung} findet alle \num{822} R-Zacken wieder (und eine weitere), es handelt sich also eher um natürliche Schwankungen des Herzrhythmus als um Fehldetektionen. Mit den Ausreißern steigt die SDNN nur geringfügig von \qty{80,9}{\milli\second} auf \qty{82,4}{\milli\second}. Die mittlere Herzfrequenz $\bar f_\mathrm{H} = 1/\overline{T}_\mathrm{RR}$ liegt im üblichen Ruhebereich Erwachsener von etwa \qtyrange{60}{100}{\per\minute}~\cite{openstaxAP}. Die SDNN hängt stark von der Aufnahmedauer ab und ist deshalb nur mit gleich langen Aufnahmen vergleichbar~\cite{shaffer2017}.
+Aus dem Abstand zweier R-Zacken, dem RR-Intervall $\TRR$, folgt die Herzfrequenz. Als HRV wird die SDNN verwendet, also die Standardabweichung der RR-Intervalle~\cite{shaffer2017}:
+\begin{equation}
+    \fH = \frac{1}{\TRR}, \qquad
+    \sigma_\mathrm{NN} = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}\left(T_{\mathrm{RR},i} - \overline{T}_\mathrm{RR}\right)^2}
+    \label{eq:hf}
+\end{equation}
+mit $\fH$ Herzfrequenz in \unit{\per\minute}, $\TRR$ RR-Intervall und $\overline{T}_\mathrm{RR}$ dessen Mittelwert in \unit{\second}, $\sigma_\mathrm{NN}$ SDNN in \unit{\milli\second} und $n$ Anzahl der RR-Intervalle. Beispiel für die ersten beiden R-Zacken in \abb{fig:rpeaks}:
+\begin{equation}
+    \TRR = \qty{301,394}{\second} - \qty{300,696}{\second} = \qty{0,698}{\second}, \qquad
+    \fH = \frac{1}{\qty{0,698}{\second}} \cdot \frac{\qty{60}{\second}}{\qty{1}{\minute}} = \qty{86,0}{\per\minute}
+\end{equation}
+\tab{tab:hrv} zeigt die Ergebnisse. Dafür wurden 19 von 821 RR-Intervallen verworfen, die mehr als \qty{20}{\percent} vom Median der umgebenden Intervalle abweichen. Die mittlere Herzfrequenz $\bar f_\mathrm{H} = 1/\overline{T}_\mathrm{RR} = 1/\qty{0,7244}{\second} = \qty{82,8}{\per\minute}$ liegt im üblichen Ruhebereich von \qtyrange{60}{100}{\per\minute}~\cite{openstaxAP}.
 
 \begin{table}[H]
 \centering
@@ -364,49 +313,49 @@ Milan & männlich & 802 & 724,4 & 82,8 & 80,9 \\
 \end{tabular}
 \end{table}
 
-%% ---------------------------------------------------------------------------
-\subsection{Vergleich mit der Klasse (Aufgabe 7)}
+%% ===========================================================================
+\section{Vergleich mit der Klasse}
 \label{sec:klasse}
 
 \subsubsection*{Histogramme nach Geschlecht (7a)}
 % Zwei Histogramme (mittlere HF, HRV), Gruppenname im Plot, farblich nach Geschlecht.
 % Beobachtung? Falls kein Unterschied: moegliche Ursache? (2 Darstellungen, 3-5 Saetze, 3 P.)
 
-\abb{fig:histogramme} zeigt die Verteilung von mittlerer Herzfrequenz und SDNN der Klasse (WS25 und WS26, \num{46}~Personen), getrennt nach Geschlecht. Vier SDNN-Werte (\qty{0,79}{\milli\second}, \qty{349}{\milli\second}, \qty{558}{\milli\second} und \qty{656}{\milli\second}) sind für eine \qty{10}{\minute}-Messung nicht plausibel und wurden ausgeschlossen. Die Verteilungen überlappen stark: Die mittlere Herzfrequenz beträgt \pmq{69,5}{12,7}{\per\minute} bei den Männern und \pmq{64,9}{12,9}{\per\minute} bei den Frauen, die SDNN \pmq{93}{43}{\milli\second} und \pmq{104}{48}{\milli\second}. Ein klarer Unterschied ist damit nicht erkennbar. Ursachen können die kleine Stichprobe sowie unterschiedliche Trainingszustände und Messbedingungen sein, die stärker streuen als der Unterschied zwischen den Geschlechtern.
+\abb{fig:histogramme} zeigt die mittlere Herzfrequenz und die SDNN der Klasse (WS25 und WS26, 46 Personen). \enquote{Anzahl} ist die Zahl der Personen pro Klasse, die Klassenbreite beträgt etwa \qty{5,8}{\per\minute} bzw. \qty{17,8}{\milli\second}. Vier unplausible SDNN-Werte (unter \qty{1}{\milli\second} oder über \qty{300}{\milli\second}) wurden weggelassen. Die Verteilungen von Männern und Frauen überlappen stark, ein klarer Unterschied ist nicht zu erkennen. Ursachen können die kleine Stichprobe sowie unterschiedliche Trainingszustände und Messbedingungen sein, die stärker streuen als der Unterschied zwischen den Geschlechtern.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A7_Histogramme.pdf}
-\caption[Verteilung von Herzfrequenz und HRV der Klasse]{Verteilung der mittleren Herzfrequenz (links) und der SDNN (rechts) der Klasse nach Geschlecht (\num{27}~Männer, \num{19}~Frauen; rechts ohne die vier ausgeschlossenen Werte); gestrichelt: Gruppe A5.}
+\caption[Verteilung von Herzfrequenz und HRV der Klasse]{Verteilung der mittleren Herzfrequenz (links) und der SDNN (rechts) der Klasse nach Geschlecht (27~Männer, 19~Frauen; rechts ohne vier unplausible Werte); gestrichelt: Gruppe A5.}
 \label{fig:histogramme}
 \end{figure}
 
 \subsubsection*{Einordnung der eigenen Daten (7b)}
 % Persoenliche Daten in Bezug auf Gesamtverteilung interpretieren. (1 P.)
 
-Die eigene mittlere Herzfrequenz von \qty{82,8}{\per\minute} liegt \num{1,2}~Standardabweichungen über dem Klassenmittel von \pmq{67,6}{12,8}{\per\minute}; \num{38} der \num{46}~Personen haben einen niedrigeren Wert. Die SDNN von \qty{80,9}{\milli\second} liegt dagegen nahe am Median der Klasse (\qty{85,5}{\milli\second}). Die Herzfrequenz stieg während der Messung von \qty{77}{\per\minute} in der ersten auf \qty{88}{\per\minute} in der letzten Minute. Das spricht eher für Anspannung oder Unruhe als für einen dauerhaft hohen Ruhepuls. Außerdem wurde im Sitzen gemessen und nicht, wie in der Versuchsanleitung vorgesehen, im Liegen.
+Mit \qty{82,8}{\per\minute} liegt die eigene Herzfrequenz deutlich über dem Klassenmittel von \qty{67,6}{\per\minute}, die SDNN mit \qty{80,9}{\milli\second} dagegen nahe am Median (\qty{85,5}{\milli\second}). Da die Herzfrequenz während der Messung von \qty{77}{\per\minute} auf \qty{88}{\per\minute} stieg, spricht das eher für Anspannung als für einen hohen Ruhepuls. Außerdem wurde im Sitzen und nicht im Liegen gemessen.
 
 \subsubsection*{Vergleich mit der Literatur (7c)}
 % Verteilung mit Literatur vergleichen. Wirklich "ruhende Herzfrequenzen"? Warum (nicht)? (2 P.)
 
-Für 20- bis 39-Jährige werden nach \qty{4}{\minute} ruhigem Sitzen Mittelwerte von \qty{71}{\per\minute} (Männer) und \qty{76}{\per\minute} (Frauen) angegeben~\cite{ostchega2011}. Die Klasse liegt mit \qty{69,5}{\per\minute} und \qty{64,9}{\per\minute} darunter, zwölf Personen sogar unter \qty{60}{\per\minute}. Das passt zu einer jungen, vermutlich sportlichen Gruppe, denn Trainierte haben einen niedrigeren Ruhepuls~\cite{openstaxAP}. Echte Ruhe-Herzfrequenzen sind es trotzdem nur bedingt: Gemessen wurde im Labor und nicht direkt nach dem Aufwachen. Aufregung, Gespräche, Koffein und vorausgehende Bewegung erhöhen die Herzfrequenz, was einzelne Werte bis \qty{100}{\per\minute} und der Anstieg in der eigenen Messung zeigen.
+Für 20- bis 39-Jährige werden im Sitzen im Mittel \qty{71}{\per\minute} (Männer) und \qty{76}{\per\minute} (Frauen) angegeben~\cite{ostchega2011}. Die Klasse liegt mit \qty{69,5}{\per\minute} und \qty{64,9}{\per\minute} etwas darunter, was zu einer jungen, eher sportlichen Gruppe passt~\cite{openstaxAP}. Echte Ruhe-Herzfrequenzen sind es nur bedingt, weil im Labor und nicht direkt nach dem Aufwachen gemessen wurde. Aufregung, Gespräche oder Bewegung kurz vorher erhöhen die Herzfrequenz.
 
-%% ---------------------------------------------------------------------------
-\subsection{Herzfrequenz bei Belastung (Aufgabe 8)}
+%% ===========================================================================
+\section{Herzfrequenz bei Belastung}
 \label{sec:belastung}
 % Experiment in Bewegung: gefilterte HF ueber die gesamte Zeit darstellen. (1 Darstellung, 1 P.)
 
-\abb{fig:hf_gesamt} zeigt die Herzfrequenz über den gesamten Ergometerversuch. In der Ruhephase auf dem Ergometer (\qtyrange{0}{120}{\second}) liegt $\fH$ im Mittel bei $(116 \pm 8)\,\unit{\per\minute}$ und damit deutlich über dem Wert des Ruhe-EKG aus \tab{tab:hrv}. Mit Beginn des Tretens steigt $\fH$ innerhalb von etwa \qty{60}{\second} auf \qty{171}{\per\minute} und erreicht in der letzten Minute bei \qty{400}{\watt} das Maximum von \qty{188}{\per\minute}. Zu Beginn der Erholungsmessung im Liegen beträgt $\fH$ noch \qty{149}{\per\minute} und sinkt bis zum Ende der Erholungsmessung auf \qty{122}{\per\minute}. Von \num{1559} RR-Intervallen wurden fünf als Ausreißer verworfen (graue Einzelpunkte außerhalb der gefilterten Kurve). Zwei davon liegen in den ersten \qty{5}{\second}; die R-Zacken sind dort richtig erkannt, der kurze Einbruch auf \qty{74}{\per\minute} ist also kein Randeffekt.
+Bei Belastung schwanken Amplitude und Grundlinie des EKG stark, daher werden die R-Zacken hier mit einer lokal angepassten Schwelle gesucht. Die Herzfrequenz pro Schlag wird mit einem Butterworth-Tiefpass ($W_\mathrm{n} = 0{,}1$, bezogen auf die Schlagfolge) geglättet und im Folgenden als \enquote{gefiltert} bezeichnet. \abb{fig:hf_gesamt} zeigt sie über den gesamten Versuch: In Ruhe auf dem Ergometer liegt sie bei etwa \qty{116}{\per\minute}, beim Treten steigt sie bis \qty{188}{\per\minute} und in der Erholung fällt sie auf \qty{122}{\per\minute}.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A8_HF_gesamt.pdf}
-\caption[Herzfrequenz im gesamten Ergometerversuch]{Herzfrequenz pro Schlag (Punkte) und gefiltert (Linie) im gesamten Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; grau: Lücke zwischen den Aufnahmen.}
+\caption[Herzfrequenz im gesamten Ergometerversuch]{Herzfrequenz pro Schlag (Punkte) und gefiltert (Linie) im gesamten Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; grau: keine Aufzeichnung beim Wechsel ins Liegen.}
 \label{fig:hf_gesamt}
 \end{figure}
 
-%% ---------------------------------------------------------------------------
-\subsection{Beginn der Belastung (Aufgabe 9)}
+%% ===========================================================================
+\section{Beginn der Belastung}
 \label{sec:start}
 
 \subsubsection*{Herzfrequenz in den ersten drei Minuten (9a)}
@@ -414,7 +363,7 @@ Für 20- bis 39-Jährige werden nach \qty{4}{\minute} ruhigem Sitzen Mittelwerte
 
 \abb{fig:hf_start} zeigt die ersten \qty{3}{\minute} mit dem Beginn des Tretens bei \qty{120}{\second}.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A9_HF_Start.pdf}
 \caption[Herzfrequenz in den ersten drei Minuten]{Herzfrequenz in den ersten \qty{3}{\minute} des Ergometerversuchs; gestrichelt: Beginn des Tretens.}
@@ -424,59 +373,57 @@ Für 20- bis 39-Jährige werden nach \qty{4}{\minute} ruhigem Sitzen Mittelwerte
 \subsubsection*{Dynamik des Anstiegs (9b)}
 % Dynamik des HF-Anstiegs; wann sind Uebungsstart und HF-Anstieg nicht gleichzeitig? (1 P.)
 
-Der Anstieg beginnt schon kurz vor dem Treten: Zwischen \qty{115}{\second} und \qty{119}{\second} steigt die Herzfrequenz pro Schlag von \qty{107}{\per\minute} auf \qty{128}{\per\minute} und bleibt dann bis etwa \qty{125}{\second} bei rund \qty{123}{\per\minute}. Erst danach folgt der eigentliche Belastungsanstieg auf \qty{135}{\per\minute} nach \qty{10}{\second}, \qty{154}{\per\minute} nach \qty{30}{\second} und \qty{171}{\per\minute} nach \qty{60}{\second}. Der Anstieg entsteht, weil das Nervensystem den Vagus hemmt und den Sympathikus aktiviert~\cite{openstaxAP}.
-
-Übungsstart und Anstieg fallen nicht zusammen, wenn die Herzfrequenz schon vor der Belastung steigt. Das geschieht durch Erwartung und Aufregung (Vorstartzustand), die über das limbische System auf das Herz wirken~\cite{openstaxAP}. Hier zeigen das der Anstieg ab \qty{115}{\second} und die schon in Ruhe erhöhte Herzfrequenz von \qty{116}{\per\minute}. Bei sehr geringer Belastung steigt $\fH$ dagegen kaum oder verzögert. Auch die Auswertung kann eine Verschiebung vortäuschen, etwa durch einen nicht phasenfreien Glättungsfilter oder einen ungenau protokollierten Startzeitpunkt.
+Start der Übung und Anstieg fallen hier nicht zusammen: Die Herzfrequenz steigt schon kurz vor dem Treten (zwischen \qty{115}{\second} und \qty{119}{\second} von \qty{107}{\per\minute} auf \qty{128}{\per\minute}), weil die Erwartung der Belastung den Sympathikus aktiviert~\cite{openstaxAP}. Nach dem Tretbeginn bei \qty{120}{\second} passt sie sich mit Verzögerung an die Belastung an: \qty{10}{\second} danach liegt sie bei \qty{135}{\per\minute}, \qty{60}{\second} danach bei \qty{171}{\per\minute}.
 
 \subsubsection*{Herzminutenvolumen (9c)}
 % Cardiac Output erklaeren (2-4 Saetze). Warum aendert ploetzliche Muskelaktivierung
 % den Cardiac Output nicht direkt? (1 P.)
 
-Das Herzminutenvolumen (cardiac output) ist das Blutvolumen, das eine Herzkammer pro Minute auswirft:
+Das Herzminutenvolumen (Cardiac Output) ist das Blutvolumen, das eine Herzkammer pro Minute auswirft:
 \begin{equation}
     \dot V_\mathrm{HMV} = \fH \cdot V_\mathrm{S}
     \label{eq:hmv}
 \end{equation}
-mit $\dot V_\mathrm{HMV}$ Herzminutenvolumen in \unit{\liter\per\minute}, $\fH$ Herzfrequenz in \unit{\per\minute} und $V_\mathrm{S}$ Schlagvolumen in \unit{\liter}. Das Herz pumpt im Wesentlichen das Blut weiter, das venös zurückströmt (Frank-Starling-Mechanismus). Wenn die Muskeln plötzlich aktiv werden, steigt zwar ihr Sauerstoffbedarf, das Herzminutenvolumen ändert sich dadurch aber nicht direkt. Es steigt erst, wenn lokale Gefäßerweiterung und Muskelpumpe den venösen Rückstrom erhöhen und zentrale sowie reflektorische Steuerung über das vegetative Nervensystem Herzfrequenz und Kontraktionskraft anheben~\cite{openstaxAP}.
+mit $\dot V_\mathrm{HMV}$ Herzminutenvolumen in \unit{\liter\per\minute}, $\fH$ Herzfrequenz in \unit{\per\minute} und $V_\mathrm{S}$ Schlagvolumen in \unit{\liter}. Das Herz kann nur das Blut auswerfen, das venös zurückströmt (Frank-Starling-Mechanismus). Bei plötzlicher Muskelaktivität steigt daher zuerst nur der Sauerstoffbedarf der Muskeln. Das Herzminutenvolumen steigt erst, wenn Gefäßerweiterung und Muskelpumpe den venösen Rückstrom erhöhen und das vegetative Nervensystem Herzfrequenz und Kontraktionskraft anhebt~\cite{openstaxAP}.
 
-%% ---------------------------------------------------------------------------
-\subsection{Erholungsphase (Aufgabe 10)}
+%% ===========================================================================
+\section{Erholungsphase}
 \label{sec:erholung}
 
 \subsubsection*{Herzfrequenz nach Belastungsende (10a)}
 % Gefilterte HF (4 min) plotten, Ende der Aktivitaet markieren. (1 Darstellung, 1 P.)
 
-\abb{fig:hf_erholung} zeigt die Herzfrequenz ab \qty{1}{\minute} vor dem Belastungsende bis zum Ende der Aufnahme. Bei nur \qty{3}{\minute} nach dem Stopp wären wegen der Lücke lediglich etwa \qty{100}{\second} Daten zu sehen. Laut Protokoll endete das Treten bei \qty{300}{\second}. Herzfrequenz (\qty{187}{\per\minute}) und Muskelrauschen im EKG (\qtyrange{60}{200}{\hertz}, \num{2,2}-fach statt danach \num{1,4}-fach des Ruhewerts) fallen aber erst ab etwa \qty{315}{\second}; dieser Zeitpunkt wird daher als Belastungsende verwendet.
+\abb{fig:hf_erholung} zeigt die Herzfrequenz von \qty{1}{\minute} vor dem Ende des Tretens bei \qty{300}{\second} (laut Protokoll) bis \qty{3}{\minute} danach. Im grauen Bereich wurde beim Wechsel vom Ergometer ins Liegen nicht aufgezeichnet.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A10_HF_Erholung.pdf}
-\caption[Herzfrequenz nach Belastungsende]{Herzfrequenz ab \qty{1}{\minute} vor dem Belastungsende (gestrichelt) bis zum Ende der Aufnahme; gepunktet: Mittelwert der Ruhephase auf dem Ergometer (\qty{116}{\per\minute}); grau: Lücke zwischen den Aufnahmen.}
+\caption[Herzfrequenz nach Belastungsende]{Herzfrequenz \qty{1}{\minute} vor bis \qty{3}{\minute} nach dem Ende des Tretens (gestrichelt); gepunktet: Mittelwert der Ruhephase auf dem Ergometer; grau: keine Aufzeichnung.}
 \label{fig:hf_erholung}
 \end{figure}
 
 \subsubsection*{Rückkehr zum Ruhepuls (10b)}
 % Kehrt die HF zum Ruhepuls zurueck? Wie lange, und warum dauert es so lange? (1 P.)
 
-Innerhalb der Aufzeichnung kehrt die Herzfrequenz nicht vollständig zum Ruhepuls zurück. Typisch ist nach dem Stopp zunächst ein schneller Abfall durch den wieder aktiven Vagus~\cite{imai1994}. Er ist hier nur teilweise erfasst: Bis zum Ende der ersten Aufnahme \qty{43}{\second} nach dem Stopp sinkt $\fH$ von \qty{187}{\per\minute} auf \qty{181}{\per\minute}, danach fehlen etwa \qty{81}{\second}, die nur aus den Speicherzeitpunkten der Dateien geschätzt sind. Im Liegen beträgt $\fH$ zuerst \qty{149}{\per\minute}, \qty{180}{\second} nach dem Stopp \qty{133}{\per\minute} und am Ende \qty{122}{\per\minute}. Dem Wert vor der Belastung (\qty{116}{\per\minute}) kommt sie erst nach etwa \qty{340}{\second} bis auf \qty{5}{\per\minute} nahe, die \qty{83}{\per\minute} des Ruhe-EKG werden nicht erreicht. Der weitere Abfall hängt auch vom Abklingen der Sympathikusaktivität ab und dauert nach hoher Belastung länger~\cite{imai1994}, hier nach \qty{400}{\watt} in der letzten Minute.
+Nein, innerhalb von \qty{3}{\minute} kehrt die Herzfrequenz nicht zum Ruhepuls zurück: Sie sinkt von \qty{187}{\per\minute} auf \qty{140}{\per\minute} und kommt dem Wert vor der Belastung (\qty{116}{\per\minute}) erst nach etwa \qty{6}{\minute} bis auf \qty{5}{\per\minute} nahe. Nach dem Stopp wird zwar der Vagus schnell wieder aktiv, die Sympathikusaktivität klingt nach hoher Belastung (hier \qty{400}{\watt}) aber nur langsam ab~\cite{imai1994}.
 
 \subsubsection*{Erholung bei Trainierten (10c)}
 % Ist die Erholungszeit bei Athleten kuerzer als bei Untrainierten? Warum? (1 P.)
 
 Ja. Bei Ausdauertrainierten fällt die Herzfrequenz nach Belastungsende schneller ab, weil der Vagus schneller wieder aktiv wird~\cite{imai1994}.
 
-%% ---------------------------------------------------------------------------
-\subsection{Metabolischer Energieverbrauch (Aufgabe 11)}
+%% ===========================================================================
+\section{Metabolischer Energieverbrauch}
 \label{sec:energie}
 % Metabolischen Energieverbrauch ueber die Zeit mit gewaehlter Gleichung aus
 % Hiilloskorpi et al. berechnen. Ergibt die relative Aenderung Sinn? (1 Darstellung, wenige Saetze, 2 P.)
 
-Der Energieumsatz wird aus der gefilterten Herzfrequenz mit \gl{eq:ee} nach Hiilloskorpi et al.~\cite{hiilloskorpi2003} abgeschätzt. Gewählt wurde die Gleichung für Männer bei hoher Aktivität, weil $\fH$ im ganzen Versuch mindestens \qty{100}{\per\minute} beträgt und die Grenze zwischen niedriger und hoher Aktivität meist bei \qtyrange{80}{100}{\per\minute} liegt:
+Der Energieumsatz wird aus der gefilterten Herzfrequenz mit der Gleichung von Hiilloskorpi et al.\ für Männer bei hoher Aktivität berechnet, da $\fH$ im ganzen Versuch über der Grenze von etwa \qtyrange{80}{100}{\per\minute} zwischen niedriger und hoher Aktivität liegt~\cite{hiilloskorpi2003}:
 \begin{equation}
     P_\mathrm{met} = \num{3,56} - \num{0,0138} \cdot \fH - \num{0,1358} \cdot m + \num{0,00189} \cdot \fH \cdot m
     \label{eq:ee}
 \end{equation}
-mit $P_\mathrm{met}$ Energieumsatz in \unit{\kcal\per\minute}, $\fH$ Herzfrequenz in \unit{\per\minute} und $m = \qty{67}{\kilo\gram}$ Körpermasse in \unit{\kilo\gram}. Beispiel für das Maximum $\fH = \qty{188}{\per\minute}$:
+mit $P_\mathrm{met}$ Energieumsatz in \unit{\kcal\per\minute}, $\fH$ Herzfrequenz in \unit{\per\minute} und $m = \qty{67}{\kilo\gram}$ Körpermasse in \unit{\kilo\gram}. Beispiel für $\fH = \qty{188}{\per\minute}$:
 \begin{equation}
 \begin{split}
     P_\mathrm{met} &= (\num{3,56} - \num{0,0138} \cdot 188 - \num{0,1358} \cdot 67 + \num{0,00189} \cdot 188 \cdot 67)\,\unit{\kcal\per\minute} = \qty{15,67}{\kcal\per\minute}\\
@@ -484,27 +431,27 @@ mit $P_\mathrm{met}$ Energieumsatz in \unit{\kcal\per\minute}, $\fH$ Herzfrequen
 \end{split}
 \end{equation}
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Images/A11_Energieverbrauch.pdf}
-\caption[Metabolischer Energieumsatz im Ergometerversuch]{Metabolischer Energieumsatz $P_\mathrm{met}$ nach \gl{eq:ee} im Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; grau: Lücke zwischen den Aufnahmen.}
+\caption[Metabolischer Energieumsatz im Ergometerversuch]{Metabolischer Energieumsatz $P_\mathrm{met}$ nach \gl{eq:ee} im Ergometerversuch; gestrichelt: Beginn und Ende des Tretens; grau: keine Aufzeichnung.}
 \label{fig:energie}
 \end{figure}
 
-\abb{fig:energie} zeigt den Verlauf. Der Energieumsatz beträgt im Mittel \qty{530}{\watt} in Ruhe auf dem Ergometer, \qty{982}{\watt} beim Treten und \qty{629}{\watt} in der Erholung im Liegen. Die Richtung der Änderung ist sinnvoll, ihre Größe nicht. In Ruhe ist der Wert viel höher als der Grundumsatz von etwa \qty{86}{\watt} (\qty{1775}{\kcal} pro Tag nach \gl{eq:hb}), weil die Herzfrequenz vermutlich durch Aufregung erhöht war. Beim Treten ist er zu niedrig: Bei \qty{400}{\watt} mechanischer Leistung und einem Wirkungsgrad von etwa \qty{20}{\percent} beim Radfahren~\cite{openstaxCP} wären etwa \qty{2000}{\watt} nötig, berechnet werden in der letzten Minute \qty{1075}{\watt}. Der Umsatz steigt also in Wirklichkeit deutlich stärker als um den berechneten Faktor \num{1,9}.
+\abb{fig:energie} zeigt den Verlauf. Die Richtung der Änderung ist sinnvoll, ihre Größe nicht: Vom Sitzen (\qty{530}{\watt}) zum Treten (\qty{972}{\watt}) steigt der Umsatz nur um den Faktor \num{1,8}. In Ruhe ist der Wert zu hoch, weil die Herzfrequenz durch Aufregung erhöht war. Beim Treten ist er zu niedrig: Bei \qty{400}{\watt} mechanischer Leistung und etwa \qty{20}{\percent} Wirkungsgrad~\cite{openstaxCP} wären etwa \qty{2000}{\watt} nötig, berechnet werden in der letzten Minute nur \qty{1064}{\watt}.
 
-%% ---------------------------------------------------------------------------
-\subsection{Gesamter Energieverbrauch (Aufgabe 12)}
+%% ===========================================================================
+\section{Gesamter Energieverbrauch}
 \label{sec:energie_gesamt}
 % Gesamtenergie in J, kcal, Rittersport-Tafeln, Bier und Anteil am Tagesbedarf.
 % Referenzwerte (Wert + Quelle) angeben; Berechnung in Python. (2 P.)
 
-Die Gesamtenergie folgt nach \gl{eq:energie} aus der Integration des Energieumsatzes über die Versuchsdauer (Trapezregel im Notebook) und wird mit $\qty{1}{\kcal} = \qty{4,184}{\kilo\joule}$ umgerechnet:
+Die Gesamtenergie ist das Integral des Energieumsatzes über die beiden Aufnahmen (Trapezregel im Notebook):
 \begin{equation}
-    E = \int_{0}^{t_\mathrm{end}} P_\mathrm{met}(t)\,\mathrm{d}t
+    E = \int_\mathrm{Belastung} P_\mathrm{met}\,\mathrm{d}t + \int_\mathrm{Erholung} P_\mathrm{met}\,\mathrm{d}t
     \label{eq:energie}
 \end{equation}
-mit $E$ Energie in \unit{\joule}, $P_\mathrm{met}$ Energieumsatz in \unit{\watt} und $t_\mathrm{end}$ Versuchsdauer in \unit{\second}. Die Lücke zwischen den Aufnahmen wurde linear überbrückt und trägt \qty{18}{\kcal} bei. Der Tagesbedarf $E_\mathrm{Tag} = \mathrm{PAL} \cdot E_\mathrm{G}$ folgt aus dem Grundumsatz $E_\mathrm{G}$ nach Harris und Benedict~\cite{harris1918} und dem Aktivitätsfaktor $\mathrm{PAL} = 1{,}6$~\cite{dge2015}:
+mit $E$ Energie in \unit{\joule}, $P_\mathrm{met}$ Energieumsatz in \unit{\watt} und $t$ Zeit in \unit{\second}. Die etwa \qty{81}{\second} ohne Aufzeichnung werden nicht aufgefüllt, $E$ gilt also nur für die \qty{657}{\second} mit Messdaten. Der Tagesbedarf $E_\mathrm{Tag} = \mathrm{PAL} \cdot E_\mathrm{G}$ folgt aus dem Grundumsatz $E_\mathrm{G}$ nach Harris und Benedict~\cite{harris1918} und dem Aktivitätsfaktor $\mathrm{PAL} = 1{,}6$~\cite{dge2015}:
 \begin{equation}
     E_\mathrm{G} = \num{66,4730} + \num{13,7516} \cdot m + \num{5,0033} \cdot h - \num{6,7550} \cdot a
     \label{eq:hb}
@@ -516,22 +463,23 @@ mit $E_\mathrm{G}$ Grundumsatz in \unit{\kcal} pro Tag, $m$ Körpermasse in \uni
     &= \num{1,6} \cdot \qty{1775}{\kcal} = \qty{2840}{\kcal}
 \end{split}
 \end{equation}
-\tab{tab:energie} zeigt die Ergebnisse, zum Beispiel $\qty{133}{\kcal} \cdot \frac{\qty{4184}{\joule}}{\qty{1}{\kcal}} = \qty{5,6e5}{\joule}$, $\qty{133}{\kcal} / \qty{547}{\kcal} = \num{0,24}$ Tafeln und $\qty{133}{\kcal} / \qty{2840}{\kcal} = \qty{4,7}{\percent}$ des Tagesbedarfs. Der Versuch entspricht damit etwa einer Vierteltafel Schokolade. Wegen der Ungenauigkeit von \gl{eq:ee} ist das nur eine grobe Schätzung.
+\tab{tab:energie} zeigt die Ergebnisse, zum Beispiel $\qty{115,3}{\kcal} \cdot \frac{\qty{4184}{\joule}}{\qty{1}{\kcal}} = \qty{4,8e5}{\joule}$, $\qty{115,3}{\kcal} / \qty{547}{\kcal} = \num{0,21}$ Tafeln und $\qty{115,3}{\kcal} / \qty{2840}{\kcal} = \qty{4,1}{\percent}$ des Tagesbedarfs. Wegen der Ungenauigkeit von \gl{eq:ee} ist das nur eine grobe Schätzung.
 
 \begin{table}[H]
 \centering
-\caption[Gesamter Energieverbrauch im Ergometerversuch]{Gesamter Energieverbrauch des Ergometerversuchs und Vergleichsgrößen.}
+\caption[Gesamter Energieverbrauch im Ergometerversuch]{Gesamter Energieverbrauch des Ergometerversuchs (ohne die Zeit ohne Aufzeichnung) und Vergleichsgrößen.}
 \label{tab:energie}
 \small
 \begin{tabular}{l l r}
 \toprule
 Größe & Referenzwert & Wert \\
 \midrule
-Energie $E$ in \unit{\joule} & -- & \num{5,6e5} \\
-Energie $E$ in \unit{\kcal} & -- & \num{133} \\
-Ritter-Sport-Tafeln (Alpenmilch, \qty{100}{\gram}) & \qty{547}{\kcal}~\cite{rittersport} & \num{0,24} \\
-Bier (\qty{0,5}{\liter}) & \qty{200}{\kcal}~\cite{bioeg2022} & \num{0,67} \\
-Anteil am Tagesbedarf in \unit{\percent} & \qty{2840}{\kcal} nach \gl{eq:hb} & \num{4,7} \\
+Energie $E$ in \unit{\joule} & -- & \num{4,8e5} \\
+Energie $E$ in \unit{\kcal} & -- & \num{115,3} \\
+Energie $E$ in \unit{cal} & $\qty{1}{\kcal} = \qty{1000}{cal}$ & \num{1,153e5} \\
+Ritter-Sport-Tafeln (Alpenmilch, \qty{100}{\gram}) & \qty{547}{\kcal}~\cite{rittersport} & \num{0,21} \\
+Bier (\qty{0,5}{\liter}) & \qty{200}{\kcal}~\cite{bioeg2022} & \num{0,58} \\
+Anteil am Tagesbedarf in \unit{\percent} & \qty{2840}{\kcal} nach \gl{eq:hb} & \num{4,1} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -582,7 +530,7 @@ $m$ & Körpermasse & \qty{67}{\kilo\gram} \\
 $n$ & Anzahl der RR-Intervalle & -- \\
 $N$ & ADC-Wert & -- \\
 $N_\mathrm{max}$ & größter ADC-Wert (\SI{10}{\bit}) & \num{1023} \\
-$P$ & metabolischer Energieumsatz & \unit{\watt} \\
+$P$ & metabolischer Energieumsatz & \unit{\watt}, \unit{\kcal\per\minute} \\
 $\mathrm{PAL}$ & Aktivitätsfaktor & \num{1,6} \\
 $S$ & Leistungsdichte der Spannung & \unit{\volt\squared\per\hertz} \\
 $\sigma$ & Standardabweichung der RR-Intervalle (SDNN) & \unit{\milli\second} \\
