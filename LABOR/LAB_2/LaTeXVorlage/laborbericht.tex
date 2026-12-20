@@ -208,15 +208,7 @@ Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
 % Was zeigt der serielle Plotter ohne Netzanschluss? Was passiert, wenn man mit beiden
 % Haenden das Gehaeuse des Laptops am Stromnetz greift? (kurze Erklaerung, 1 P.)
 
-Der serielle Plotter der Arduino IDE konnte nicht genutzt werden, weil der Sketch die Daten binär mit \qty{1}{\mega\baud} sendet. Die Rohdaten wurden deshalb in Python geplottet. Dafür wird der ADC-Wert $N$ mit \gl{eq:adc} in die Spannung $U$ an A0 umgerechnet:
-\begin{equation}
-    U = \frac{N}{N_\mathrm{max}} \cdot U_\mathrm{ref}
-    \label{eq:adc}
-\end{equation}
-mit $U$ Spannung in \unit{\volt}, $N$ ADC-Wert, $N_\mathrm{max} = 2^{10}-1 = \num{1023}$ größter ADC-Wert und $U_\mathrm{ref} = \qty{5}{\volt}$ Referenzspannung. Beispiel für $N = 387$:
-\begin{equation}
-    U = \frac{387}{1023} \cdot \qty{5}{\volt} = \qty{1,89}{\volt}
-\end{equation}
+Der serielle Plotter der Arduino IDE konnte nicht genutzt werden, weil der Sketch die Daten binär mit \qty{1}{\mega\baud} sendet. Die Rohdaten wurden deshalb in Python geplottet.
 
 \begin{figure}[H]
 \centering
@@ -528,8 +520,6 @@ $f_\mathrm{s}$ & Abtastrate nach dem Resampling & \qty{1000}{\hertz} \\
 $h$ & Körpergröße & \qty{183}{\centi\meter} \\
 $m$ & Körpermasse & \qty{67}{\kilo\gram} \\
 $n$ & Anzahl der RR-Intervalle & -- \\
-$N$ & ADC-Wert & -- \\
-$N_\mathrm{max}$ & größter ADC-Wert (\SI{10}{\bit}) & \num{1023} \\
 $P$ & metabolischer Energieumsatz & \unit{\watt}, \unit{\kcal\per\minute} \\
 $\mathrm{PAL}$ & Aktivitätsfaktor & \num{1,6} \\
 $S$ & Leistungsdichte der Spannung & \unit{\volt\squared\per\hertz} \\
@@ -537,7 +527,6 @@ $\sigma$ & Standardabweichung der RR-Intervalle (SDNN) & \unit{\milli\second} \\
 $t$ & Zeit & \unit{\second} \\
 $T$ & RR-Intervall & \unit{\second} \\
 $U$ & Spannung am ADC-Eingang & \unit{\volt} \\
-$U_\mathrm{ref}$ & Referenzspannung des ADC & \qty{5}{\volt} \\
 $V$ & Schlagvolumen & \unit{\liter} \\
 $\dot V$ & Herzminutenvolumen & \unit{\liter\per\minute} \\
 $W_\mathrm{n}$ & normierte Grenzfrequenz (EKG-Tiefpass) & \num{0,08} \\
