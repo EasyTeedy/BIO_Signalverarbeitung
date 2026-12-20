@@ -120,9 +120,9 @@
 \markboth{Einleitung}{Einleitung}
 \label{sec:einleitung}
 
-Ziel des Labors ist die Aufnahme eines Elektrokardiogramms (EKG) mit einem Arduino-basierten Messsystem und die Auswertung in Python: R-Zacken, Herzfrequenz $\fH$ und Herzfrequenzvariabilität (HRV) in Ruhe, bei Belastung auf dem Fahrradergometer und in der Erholung sowie der daraus geschätzte Energieverbrauch. Die Kapitel 1 bis 12 entsprechen den Aufgaben 1 bis 12. Alle Abbildungen werden im Notebook \file{MainCode2.ipynb} erzeugt.
+In diesem Labor wurde ein Elektrokardiogramm (EKG) mit einem Arduino aufgenommen und in Python ausgewertet. Bestimmt wurden die Herzfrequenz $\fH$ und die Herzfrequenzvariabilität (HRV) in Ruhe, beim Treten auf dem Fahrradergometer und in der Erholung. Aus der Herzfrequenz wurde außerdem der Energieverbrauch geschätzt. Die Kapitel 1 bis 12 entsprechen den Aufgaben 1 bis 12. Alle Abbildungen werden im Notebook \file{MainCode2.ipynb} erzeugt.
 
-Das verwendete Material zeigt \tab{tab:material}, den Ablauf der Messungen \tab{tab:messungen}. Alle Messungen stammen von einer Versuchsperson (männlich, \qty{19}{Jahre}, \qty{67}{\kilo\gram}, \qty{183}{\centi\meter}). Beim Wechsel vom Ergometer ins Liegen wurde etwa \qty{81}{\second} lang nicht aufgezeichnet; die Dauer wurde aus den Speicherzeitpunkten der beiden Dateien geschätzt.
+Das verwendete Material zeigt \tab{tab:material}, den Ablauf der Messungen \tab{tab:messungen}. Alle Messungen stammen von einer Versuchsperson (männlich, \qty{19}{Jahre}, \qty{67}{\kilo\gram}, \qty{183}{\centi\meter}). Beim Wechsel vom Ergometer ins Liegen wurde etwa \qty{81}{\second} lang nicht aufgezeichnet. Diese Zeit wurde aus den Speicherzeitpunkten der beiden Dateien geschätzt.
 
 \begin{table}[H]
 \centering
@@ -198,8 +198,8 @@ Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
     \setlength{\itemsep}{0pt}\setlength{\parskip}{3pt}
     \item Elektroden: Drei Klebeelektroden sitzen am Manubrium (weiß), am linken Ableitpunkt V6 (rot) und als Referenz am Halswirbel C7 (schwarz). Sie sind über ein Kabel mit Klinkenstecker am EMG-Modul angeschlossen.
     \item EMG-Modul: Es verstärkt die Spannung zwischen Manubrium und V6 und gibt sie am Ausgang VOUT als analoge Spannung aus. Versorgt wird es über Jumper-Kabel vom Arduino mit \qty{3,3}{\volt}.
-    \item Arduino Uno: Der 10-bit-ADC tastet das analoge Signal an Pin A0 mit etwa \qty{5,2}{\kilo\hertz} ab, zwischen EMG-Modul und Arduino gibt es also keinen Bus mit eigener Übertragungsrate. Der Sketch sendet jeden Wert mit Zeitstempel seriell über USB mit \qty{1}{\mega\baud} an den Laptop (Kapitel~\ref{sec:code}), über dasselbe Kabel wird der Uno mit \qty{5}{\volt} versorgt.
-    \item Laptop: Das von der Lehrperson bereitgestellte Serial-Read-Notebook empfängt die Daten und speichert sie als CSV-Datei, ausgewertet wird in \file{MainCode2.ipynb}.
+    \item Arduino Uno: Der 10-bit-ADC tastet das analoge Signal an Pin A0 mit etwa \qty{5,2}{\kilo\hertz} ab. Zwischen EMG-Modul und Arduino gibt es daher keinen Bus mit eigener Übertragungsrate. Der Sketch schickt jeden Wert mit Zeitstempel seriell über USB mit \qty{1}{\mega\baud} an den Laptop (Kapitel~\ref{sec:code}). Über dasselbe Kabel wird der Uno mit \qty{5}{\volt} versorgt.
+    \item Laptop: Das auf Sakai bereitgestellte Serial-Read-Notebook empfängt die Daten und speichert sie als CSV-Datei, ausgewertet wird in \file{MainCode2.ipynb}.
 \end{itemize}
 
 %% ===========================================================================
@@ -208,7 +208,7 @@ Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
 % Was zeigt der serielle Plotter ohne Netzanschluss? Was passiert, wenn man mit beiden
 % Haenden das Gehaeuse des Laptops am Stromnetz greift? (kurze Erklaerung, 1 P.)
 
-Der serielle Plotter wurde nicht verwendet: Der Sketch sendet binäre Pakete mit \qty{1}{\mega\baud}, und der serielle Monitor der Arduino IDE ist laut Versuchsanleitung für so hohe Datenraten nicht geeignet. Die Rohdaten wurden deshalb in Python dargestellt und dafür mit \gl{eq:adc} in die Spannung an A0 umgerechnet:
+Der serielle Plotter der Arduino IDE konnte nicht genutzt werden, weil der Sketch die Daten binär mit \qty{1}{\mega\baud} sendet. Die Rohdaten wurden deshalb in Python geplottet. Dafür wird der ADC-Wert $N$ mit \gl{eq:adc} in die Spannung $U$ an A0 umgerechnet:
 \begin{equation}
     U = \frac{N}{N_\mathrm{max}} \cdot U_\mathrm{ref}
     \label{eq:adc}
@@ -225,7 +225,7 @@ mit $U$ Spannung in \unit{\volt}, $N$ ADC-Wert, $N_\mathrm{max} = 2^{10}-1 = \nu
 \label{fig:netz}
 \end{figure}
 
-\abb{fig:netz} zeigt, dass das EKG in beiden Fällen sauber zu erkennen ist. Mit Netzteil ist im Spektrum eine deutliche Spitze bei \qty{50}{\hertz} zu sehen, weil das Messsystem über den Laptop mit dem Stromnetz verbunden ist. Die Störung ist aber schwächer als erwartet, denn die Versuchsperson hat das Gehäuse dabei versehentlich nicht berührt (Fehler in der Durchführung). Mit beiden Händen am Gehäuse läge am ganzen Körper eine \qty{50}{\hertz}-Spannung an. Da die Elektroden nie ganz gleich gut ankoppeln, würde ein Teil davon wie das EKG verstärkt und wäre auch im Zeitverlauf als Brummen sichtbar.
+In \abb{fig:netz} ist ohne und mit Netzteil ein sauberes EKG zu sehen. Mit Netzteil zeigt nur das Spektrum eine Spitze bei \qty{50}{\hertz}, die über das Netzteil und den Laptop ins Messsystem gelangt. Die Störung ist kleiner als erwartet, weil das Gehäuse des Laptops bei der Messung versehentlich nicht berührt wurde. Greift man mit beiden Händen an das Gehäuse, koppelt die \qty{50}{\hertz}-Störung direkt in den Körper ein und wird mitgemessen. Sie wäre dann deutlich stärker und auch im EKG selbst zu sehen.
 
 %% ===========================================================================
 \section{EKG in Ruhe und Wellenmorphologie}
@@ -321,7 +321,7 @@ Milan & männlich & 802 & 724,4 & 82,8 & 80,9 \\
 % Zwei Histogramme (mittlere HF, HRV), Gruppenname im Plot, farblich nach Geschlecht.
 % Beobachtung? Falls kein Unterschied: moegliche Ursache? (2 Darstellungen, 3-5 Saetze, 3 P.)
 
-\abb{fig:histogramme} zeigt die mittlere Herzfrequenz und die SDNN der Klasse (WS25 und WS26, 46 Personen). \enquote{Anzahl} ist die Zahl der Personen pro Klasse, die Klassenbreite beträgt etwa \qty{5,8}{\per\minute} bzw. \qty{17,8}{\milli\second}. Vier unplausible SDNN-Werte (unter \qty{1}{\milli\second} oder über \qty{300}{\milli\second}) wurden weggelassen. Die Verteilungen von Männern und Frauen überlappen stark, ein klarer Unterschied ist nicht zu erkennen. Ursachen können die kleine Stichprobe sowie unterschiedliche Trainingszustände und Messbedingungen sein, die stärker streuen als der Unterschied zwischen den Geschlechtern.
+\abb{fig:histogramme} zeigt die mittlere Herzfrequenz und die SDNN der Klasse (WS25 und WS26, 46 Personen). \enquote{Anzahl} ist die Zahl der Personen pro Klasse, die Klassenbreite beträgt etwa \qty{5,8}{\per\minute} bzw. \qty{17,8}{\milli\second}. Vier unplausible SDNN-Werte (unter \qty{1}{\milli\second} oder über \qty{300}{\milli\second}) wurden weggelassen. Die Werte von Männern und Frauen überlappen stark, ein klarer Unterschied ist nicht zu sehen. Gründe dafür sind die kleine Stichprobe und die großen Unterschiede in Fitness und Messbedingungen zwischen den Personen.
 
 \begin{figure}[H]
 \centering
@@ -333,19 +333,19 @@ Milan & männlich & 802 & 724,4 & 82,8 & 80,9 \\
 \subsubsection*{Einordnung der eigenen Daten (7b)}
 % Persoenliche Daten in Bezug auf Gesamtverteilung interpretieren. (1 P.)
 
-Mit \qty{82,8}{\per\minute} liegt die eigene Herzfrequenz deutlich über dem Klassenmittel von \qty{67,6}{\per\minute}, die SDNN mit \qty{80,9}{\milli\second} dagegen nahe am Median (\qty{85,5}{\milli\second}). Da die Herzfrequenz während der Messung von \qty{77}{\per\minute} auf \qty{88}{\per\minute} stieg, spricht das eher für Anspannung als für einen hohen Ruhepuls. Außerdem wurde im Sitzen und nicht im Liegen gemessen.
+Die eigene Herzfrequenz liegt mit \qty{82,8}{\per\minute} deutlich über dem Klassenmittel von \qty{67,6}{\per\minute}. Die SDNN liegt mit \qty{80,9}{\milli\second} nahe am Median der Klasse (\qty{85,5}{\milli\second}). Während der Messung stieg die Herzfrequenz von \qty{77}{\per\minute} auf \qty{88}{\per\minute}. Der hohe Wert kommt daher wahrscheinlich von Anspannung und nicht von einem hohen Ruhepuls. Außerdem wurde im Sitzen und nicht im Liegen gemessen.
 
 \subsubsection*{Vergleich mit der Literatur (7c)}
 % Verteilung mit Literatur vergleichen. Wirklich "ruhende Herzfrequenzen"? Warum (nicht)? (2 P.)
 
-Für 20- bis 39-Jährige werden im Sitzen im Mittel \qty{71}{\per\minute} (Männer) und \qty{76}{\per\minute} (Frauen) angegeben~\cite{ostchega2011}. Die Klasse liegt mit \qty{69,5}{\per\minute} und \qty{64,9}{\per\minute} etwas darunter, was zu einer jungen, eher sportlichen Gruppe passt~\cite{openstaxAP}. Echte Ruhe-Herzfrequenzen sind es nur bedingt, weil im Labor und nicht direkt nach dem Aufwachen gemessen wurde. Aufregung, Gespräche oder Bewegung kurz vorher erhöhen die Herzfrequenz.
+Für 20- bis 39-Jährige werden im Sitzen im Mittel \qty{71}{\per\minute} (Männer) und \qty{76}{\per\minute} (Frauen) angegeben~\cite{ostchega2011}. Die Klasse liegt mit \qty{69,5}{\per\minute} und \qty{64,9}{\per\minute} etwas darunter. Das passt zu einer jungen und sportlichen Gruppe, da Trainierte einen niedrigeren Ruhepuls haben~\cite{openstaxAP}. Echte Ruhe-Herzfrequenzen sind es trotzdem nicht ganz, weil im Labor gemessen wurde und nicht direkt nach dem Aufwachen. Aufregung, Gespräche oder Bewegung kurz vor der Messung erhöhen die Herzfrequenz.
 
 %% ===========================================================================
 \section{Herzfrequenz bei Belastung}
 \label{sec:belastung}
 % Experiment in Bewegung: gefilterte HF ueber die gesamte Zeit darstellen. (1 Darstellung, 1 P.)
 
-Bei Belastung schwanken Amplitude und Grundlinie des EKG stark, daher werden die R-Zacken hier mit einer lokal angepassten Schwelle gesucht. Die Herzfrequenz pro Schlag wird mit einem Butterworth-Tiefpass ($W_\mathrm{n} = 0{,}1$, bezogen auf die Schlagfolge) geglättet und im Folgenden als \enquote{gefiltert} bezeichnet. \abb{fig:hf_gesamt} zeigt sie über den gesamten Versuch: In Ruhe auf dem Ergometer liegt sie bei etwa \qty{116}{\per\minute}, beim Treten steigt sie bis \qty{188}{\per\minute} und in der Erholung fällt sie auf \qty{122}{\per\minute}.
+Beim Treten schwanken Amplitude und Grundlinie des EKG stark. Die R-Zacken werden hier deshalb mit einer Schwelle gesucht, die sich lokal anpasst. Die Herzfrequenz pro Schlag wird anschließend mit einem Butterworth-Tiefpass mit $W_\mathrm{n} = 0{,}1$ geglättet, das ist die \enquote{gefilterte} Herzfrequenz. \abb{fig:hf_gesamt} zeigt sie über den ganzen Versuch. In Ruhe auf dem Ergometer liegt sie bei etwa \qty{116}{\per\minute}, beim Treten steigt sie bis auf \qty{188}{\per\minute} und in der Erholung sinkt sie auf \qty{122}{\per\minute}.
 
 \begin{figure}[H]
 \centering
@@ -373,7 +373,7 @@ Bei Belastung schwanken Amplitude und Grundlinie des EKG stark, daher werden die
 \subsubsection*{Dynamik des Anstiegs (9b)}
 % Dynamik des HF-Anstiegs; wann sind Uebungsstart und HF-Anstieg nicht gleichzeitig? (1 P.)
 
-Start der Übung und Anstieg fallen hier nicht zusammen: Die Herzfrequenz steigt schon kurz vor dem Treten (zwischen \qty{115}{\second} und \qty{119}{\second} von \qty{107}{\per\minute} auf \qty{128}{\per\minute}), weil die Erwartung der Belastung den Sympathikus aktiviert~\cite{openstaxAP}. Nach dem Tretbeginn bei \qty{120}{\second} passt sie sich mit Verzögerung an die Belastung an: \qty{10}{\second} danach liegt sie bei \qty{135}{\per\minute}, \qty{60}{\second} danach bei \qty{171}{\per\minute}.
+Die Herzfrequenz steigt schon kurz vor dem Treten an, zwischen \qty{115}{\second} und \qty{119}{\second} von \qty{107}{\per\minute} auf \qty{128}{\per\minute}. Start und Anstieg fallen hier also nicht zusammen, weil schon die Erwartung der Belastung den Sympathikus aktiviert~\cite{openstaxAP}. Nach dem Tretbeginn bei \qty{120}{\second} passt sich die Herzfrequenz mit Verzögerung an. \qty{10}{\second} nach Tretbeginn liegt sie bei \qty{135}{\per\minute}, nach \qty{60}{\second} bei \qty{171}{\per\minute}.
 
 \subsubsection*{Herzminutenvolumen (9c)}
 % Cardiac Output erklaeren (2-4 Saetze). Warum aendert ploetzliche Muskelaktivierung
@@ -405,7 +405,7 @@ mit $\dot V_\mathrm{HMV}$ Herzminutenvolumen in \unit{\liter\per\minute}, $\fH$ 
 \subsubsection*{Rückkehr zum Ruhepuls (10b)}
 % Kehrt die HF zum Ruhepuls zurueck? Wie lange, und warum dauert es so lange? (1 P.)
 
-Nein, innerhalb von \qty{3}{\minute} kehrt die Herzfrequenz nicht zum Ruhepuls zurück: Sie sinkt von \qty{187}{\per\minute} auf \qty{140}{\per\minute} und kommt dem Wert vor der Belastung (\qty{116}{\per\minute}) erst nach etwa \qty{6}{\minute} bis auf \qty{5}{\per\minute} nahe. Nach dem Stopp wird zwar der Vagus schnell wieder aktiv, die Sympathikusaktivität klingt nach hoher Belastung (hier \qty{400}{\watt}) aber nur langsam ab~\cite{imai1994}.
+Nein. In den \qty{3}{\minute} nach dem Stopp sinkt die Herzfrequenz nur von \qty{187}{\per\minute} auf \qty{140}{\per\minute}. Erst nach etwa \qty{6}{\minute} liegt sie wieder nahe am Wert vor der Belastung von \qty{116}{\per\minute}. Das dauert so lange, weil der Sympathikus nach einer hohen Belastung wie hier mit \qty{400}{\watt} nur langsam abklingt~\cite{imai1994}.
 
 \subsubsection*{Erholung bei Trainierten (10c)}
 % Ist die Erholungszeit bei Athleten kuerzer als bei Untrainierten? Warum? (1 P.)
@@ -438,7 +438,7 @@ mit $P_\mathrm{met}$ Energieumsatz in \unit{\kcal\per\minute}, $\fH$ Herzfrequen
 \label{fig:energie}
 \end{figure}
 
-\abb{fig:energie} zeigt den Verlauf. Die Richtung der Änderung ist sinnvoll, ihre Größe nicht: Vom Sitzen (\qty{530}{\watt}) zum Treten (\qty{972}{\watt}) steigt der Umsatz nur um den Faktor \num{1,8}. In Ruhe ist der Wert zu hoch, weil die Herzfrequenz durch Aufregung erhöht war. Beim Treten ist er zu niedrig: Bei \qty{400}{\watt} mechanischer Leistung und etwa \qty{20}{\percent} Wirkungsgrad~\cite{openstaxCP} wären etwa \qty{2000}{\watt} nötig, berechnet werden in der letzten Minute nur \qty{1064}{\watt}.
+\abb{fig:energie} zeigt den Verlauf. Die Richtung der Änderung ist sinnvoll, die Größe aber nicht. Vom Sitzen mit \qty{530}{\watt} zum Treten mit \qty{972}{\watt} steigt der Umsatz nur um den Faktor \num{1,8}. In Ruhe ist der Wert zu hoch, weil die Herzfrequenz durch Aufregung erhöht war. Beim Treten ist er zu niedrig. Für \qty{400}{\watt} mechanische Leistung wären bei etwa \qty{20}{\percent} Wirkungsgrad~\cite{openstaxCP} rund \qty{2000}{\watt} nötig, berechnet werden in der letzten Minute aber nur \qty{1064}{\watt}.
 
 %% ===========================================================================
 \section{Gesamter Energieverbrauch}
@@ -451,7 +451,7 @@ Die Gesamtenergie ist das Integral des Energieumsatzes über die beiden Aufnahme
     E = \int_\mathrm{Belastung} P_\mathrm{met}\,\mathrm{d}t + \int_\mathrm{Erholung} P_\mathrm{met}\,\mathrm{d}t
     \label{eq:energie}
 \end{equation}
-mit $E$ Energie in \unit{\joule}, $P_\mathrm{met}$ Energieumsatz in \unit{\watt} und $t$ Zeit in \unit{\second}. Die etwa \qty{81}{\second} ohne Aufzeichnung werden nicht aufgefüllt, $E$ gilt also nur für die \qty{657}{\second} mit Messdaten. Der Tagesbedarf $E_\mathrm{Tag} = \mathrm{PAL} \cdot E_\mathrm{G}$ folgt aus dem Grundumsatz $E_\mathrm{G}$ nach Harris und Benedict~\cite{harris1918} und dem Aktivitätsfaktor $\mathrm{PAL} = 1{,}6$~\cite{dge2015}:
+mit $E$ Energie in \unit{\joule}, $P_\mathrm{met}$ Energieumsatz in \unit{\watt} und $t$ Zeit in \unit{\second}. Die etwa \qty{81}{\second} ohne Aufzeichnung werden nicht aufgefüllt. $E$ gilt deshalb nur für die \qty{657}{\second}, in denen gemessen wurde. Der Tagesbedarf $E_\mathrm{Tag} = \mathrm{PAL} \cdot E_\mathrm{G}$ folgt aus dem Grundumsatz $E_\mathrm{G}$ nach Harris und Benedict~\cite{harris1918} und dem Aktivitätsfaktor $\mathrm{PAL} = 1{,}6$~\cite{dge2015}:
 \begin{equation}
     E_\mathrm{G} = \num{66,4730} + \num{13,7516} \cdot m + \num{5,0033} \cdot h - \num{6,7550} \cdot a
     \label{eq:hb}
