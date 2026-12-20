@@ -179,12 +179,12 @@ Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
     lbl/.style={font=\scriptsize, align=center}]
   \node[blk] (el)  {Elektroden\\Manubrium,\\V6, C7};
   \node[blk, right=1.8cm of el]  (emg) {EMG-Modul};
-  \node[blk, right=1.8cm of emg] (uno) {Arduino Uno\\ADC \SI{10}{\bit}};
+  \node[blk, right=1.8cm of emg] (uno) {Arduino Uno\\ADC \SI{10}{\bit},\\$\approx$\,\qty{5,2}{\kilo\hertz}};
   \node[blk, right=1.8cm of uno] (pc)  {Laptop\\Serial-Read-\\Notebook};
   \node[draw, dashed, rounded corners=2pt, align=center, font=\scriptsize, above=0.6cm of pc] (netz)
        {Netzteil \SI{230}{\volt}, \SI{50}{\hertz}\\(nur Aufgabe 2)};
   \draw[sig] (el) -- node[lbl, above] {Klinken-\\stecker} node[lbl, below] {analog} (emg);
-  \draw[sig] (emg) -- node[lbl, above] {Jumper-\\Kabel} node[lbl, below] {VOUT\\an A0} (uno);
+  \draw[sig] (emg) -- node[lbl, above] {Jumper-\\Kabel} node[lbl, below] {analog,\\VOUT an A0} (uno);
   \draw[sig] (uno) -- node[lbl, above] {USB, seriell} node[lbl, below] {\SI{1}{\mega\baud}} (pc);
   \draw[pwr, dashed] (netz) -- (pc);
   \draw[pwr] ($(uno.south)+(-0.4,0)$) -- ++(0,-0.6) -| node[lbl, pos=0.25, below] {\SI{3,3}{\volt}, GND (Jumper-Kabel)} (emg.south);
@@ -198,7 +198,7 @@ Erholung & \qty{5}{\minute} liegend nach der Belastung & 298 \\
     \setlength{\itemsep}{0pt}\setlength{\parskip}{3pt}
     \item Elektroden: Drei Klebeelektroden sitzen am Manubrium (weiß), am linken Ableitpunkt V6 (rot) und als Referenz am Halswirbel C7 (schwarz). Sie sind über ein Kabel mit Klinkenstecker am EMG-Modul angeschlossen.
     \item EMG-Modul: Es verstärkt die Spannung zwischen Manubrium und V6 und gibt sie am Ausgang VOUT als analoge Spannung aus. Versorgt wird es über Jumper-Kabel vom Arduino mit \qty{3,3}{\volt}.
-    \item Arduino Uno: Der 10-bit-ADC misst VOUT an Pin A0, der Sketch sendet jeden Wert mit Zeitstempel seriell über USB mit \qty{1}{\mega\baud} (Kapitel~\ref{sec:code}). Über dasselbe USB-Kabel wird der Uno mit \qty{5}{\volt} versorgt.
+    \item Arduino Uno: Der 10-bit-ADC tastet das analoge Signal an Pin A0 mit etwa \qty{5,2}{\kilo\hertz} ab, zwischen EMG-Modul und Arduino gibt es also keinen Bus mit eigener Übertragungsrate. Der Sketch sendet jeden Wert mit Zeitstempel seriell über USB mit \qty{1}{\mega\baud} an den Laptop (Kapitel~\ref{sec:code}), über dasselbe Kabel wird der Uno mit \qty{5}{\volt} versorgt.
     \item Laptop: Das von der Lehrperson bereitgestellte Serial-Read-Notebook empfängt die Daten und speichert sie als CSV-Datei, ausgewertet wird in \file{MainCode2.ipynb}.
 \end{itemize}
 
